@@ -1,0 +1,1271 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Desktop Computer Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: drafting-table explorer. Blueprint stage on the left, field-notes panel on the right, breadcrumb as the zoom path. */
+:root{
+  --paper:#E9EDF1; --sheet:#F7F9FB; --ink:#18283A; --line:#3E536B; --muted:#66778A; --rule:#C9D2DC;
+  --grid:rgba(62,83,107,.07); --copper:#B0602A; --hot:rgba(176,96,42,.10); --hot2:rgba(176,96,42,.24);
+  --tag:#2F6E9E; --idx:#7A5BA6; --off:#3D8A64; --code-bg:#EEF2F6;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1620; --sheet:#141F2B; --ink:#DCE5EE; --line:#93A8BE; --muted:#7D8FA2; --rule:#273646;
+  --grid:rgba(147,168,190,.06); --copper:#E0894C; --hot:rgba(224,137,76,.12); --hot2:rgba(224,137,76,.28);
+  --tag:#6DA9D8; --idx:#B39BDB; --off:#6FC199; --code-bg:#101A24; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1620; --sheet:#141F2B; --ink:#DCE5EE; --line:#93A8BE; --muted:#7D8FA2; --rule:#273646;
+  --grid:rgba(147,168,190,.06); --copper:#E0894C; --hot:rgba(224,137,76,.12); --hot2:rgba(224,137,76,.28);
+  --tag:#6DA9D8; --idx:#B39BDB; --off:#6FC199; --code-bg:#101A24; color-scheme:dark}
+
+body{background:var(--paper);color:var(--ink);font:15px/1.6 var(--f-body)}
+.app{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.brand h1{font:700 26px/1.1 var(--f-display);letter-spacing:.01em;margin:0;text-wrap:balance}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font:12px var(--f-mono);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:18px;height:11px;border:1.6px solid var(--copper);background:var(--hot);border-radius:2px}
+.sw.l{border:1.4px dashed var(--muted);background:transparent}
+nav.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:500 13px var(--f-mono)}
+nav.crumbs button{all:unset;cursor:pointer;padding:3px 8px;border-radius:3px;color:var(--line)}
+nav.crumbs button:hover,nav.crumbs button:focus-visible{background:var(--hot);color:var(--copper);outline:none}
+nav.crumbs .cur{padding:3px 8px;color:var(--ink);font-weight:600;background:var(--sheet);border:1px solid var(--rule);border-radius:3px}
+nav.crumbs .sep{color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:940px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage-wrap{position:relative;min-width:0}
+.stage{position:relative;background-color:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:18px;min-height:420px;overflow:hidden;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.stage-head .lv{font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+.stage-head .scale{font:12px var(--f-mono);color:var(--muted)}
+.stage svg.view{display:block;width:100%;height:auto;max-height:72vh}
+.anim-in{animation:zin .45s cubic-bezier(.2,.7,.2,1)}
+.anim-out{animation:zout .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes zin{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+@keyframes zout{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.anim-in,.anim-out{animation:none}.pulse{animation:none!important}}
+
+/* SVG vocabulary */
+.view text{fill:var(--ink)}
+.blk .b{fill:var(--sheet);stroke:var(--line);stroke-width:1.2}
+.blk text.t{font:600 12.5px var(--f-display);fill:var(--ink);pointer-events:none}
+.blk text.s{font:10px var(--f-mono);fill:var(--muted);pointer-events:none}
+.hot{cursor:pointer;outline:none}
+.hot .b{fill:var(--hot);stroke:var(--copper);stroke-width:1.7}
+.hot:hover .b,.hot:focus-visible .b{fill:var(--hot2);stroke-width:2.6}
+.lock{cursor:help;outline:none}
+.lock .b{stroke:var(--muted);stroke-dasharray:4 3;fill:var(--sheet)}
+.lock:hover .b,.lock:focus-visible .b{stroke:var(--line)}
+.lock text.t{fill:var(--muted)}
+.blk.on .b{fill:var(--copper);stroke:var(--copper)}
+.blk.on text.t,.blk.on text.s{fill:var(--sheet)}
+.deco{pointer-events:none}
+.ln-ink{stroke:var(--line);fill:none;stroke-width:1.2}
+.ln-thin{stroke:var(--line);fill:none;stroke-width:.7;opacity:.55}
+.fill-ink{fill:var(--line)}
+.fill-sheet{fill:var(--sheet)}
+.fill-paper{fill:var(--paper)}
+.fill-cu{fill:var(--copper)}
+.lead{stroke:var(--muted);stroke-width:.8;stroke-dasharray:2 2;fill:none}
+.lbl{font:500 12px var(--f-body);fill:var(--ink)}
+.lbl.m{fill:var(--muted)}
+.cap{font:600 10.5px var(--f-mono);fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.mono{font:11px var(--f-mono)}
+.arr{stroke:var(--line);stroke-width:1.3;fill:none;marker-end:url(#ah)}
+.arr.d{stroke-dasharray:4 3}
+#ah path{fill:var(--line)}
+.trace{stroke:var(--copper);stroke-width:.9;fill:none;opacity:.55}
+.pulse{fill:none;stroke:var(--copper);stroke-width:2;animation:pul 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pul{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+.w{stroke:var(--line);stroke-width:1.5;fill:none}
+.w.hi{stroke:var(--copper);stroke-width:2.6}
+.gate{fill:var(--sheet);stroke:var(--line);stroke-width:1.5}
+.gate.hi{stroke:var(--copper)}
+.dot{fill:var(--line)} .dot.hi{fill:var(--copper)}
+
+/* tooltip & toast */
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--sheet);font:12px/1.4 var(--f-body);padding:6px 9px;border-radius:4px;max-width:240px;z-index:5;opacity:0;transition:opacity .12s}
+.tip.show{opacity:1}
+.tip b{font-weight:600}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--sheet);font:13px var(--f-body);padding:8px 14px;border-radius:4px;z-index:6;max-width:90%}
+
+/* panel */
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:20px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);min-width:0}
+@media (max-width:940px){.panel{position:static}}
+.panel h2{font:700 24px/1.15 var(--f-display);margin:0 0 4px;text-wrap:balance}
+.panel .kicker{font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+.tiers{display:flex;border:1px solid var(--rule);border-radius:5px;overflow:hidden;margin:14px 0 4px}
+.tiers button{all:unset;flex:1;text-align:center;cursor:pointer;padding:7px 4px;font:600 12.5px var(--f-display);letter-spacing:.03em;color:var(--muted);border-right:1px solid var(--rule)}
+.tiers button:last-child{border-right:0}
+.tiers button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.tiers button:focus-visible{outline:2px solid var(--copper);outline-offset:-2px}
+.tier-hint{font-size:12px;color:var(--muted);margin:0 0 10px}
+.prose{max-width:62ch}
+.prose p{margin:0 0 10px}
+.prose ul{margin:0 0 10px;padding-left:18px}
+.prose li{margin-bottom:4px}
+.prose code,.k{font:13px var(--f-mono);background:var(--code-bg);padding:0 4px;border-radius:3px}
+.specs{margin:14px 0 0;border-top:1px solid var(--rule)}
+.specs div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.specs dt{color:var(--muted)} .specs dd{margin:0;font:500 12.5px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.inside{margin-top:16px}
+.inside h3,.sec-h{font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.inside ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.inside button{all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%;box-sizing:border-box;padding:7px 10px;border:1.5px solid var(--copper);background:var(--hot);border-radius:4px;font:500 13.5px var(--f-body)}
+.inside button:hover,.inside button:focus-visible{background:var(--hot2)}
+.inside .soon{display:flex;justify-content:space-between;padding:7px 10px;border:1.4px dashed var(--rule);border-radius:4px;color:var(--muted);font-size:13.5px}
+.inside .soon i{font:11px var(--f-mono);font-style:normal}
+abbr[title]{text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px;cursor:help}
+.exp{color:var(--muted)}
+.gloss{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.gloss dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:13px;line-height:1.45}
+.gloss dt{font:600 12px var(--f-mono);color:var(--ink);padding-top:1px}
+.gloss dd{margin:0;color:var(--ink)}
+.gloss dd span{color:var(--muted)}
+.up{all:unset;cursor:pointer;margin-top:14px;font:500 13px var(--f-mono);color:var(--line)}
+.up:hover,.up:focus-visible{color:var(--copper)}
+
+/* shared controls */
+.tool{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font:600 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+input[type=text],select{font:14px var(--f-mono);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:6px 8px;min-width:0}
+input[type=text]{width:150px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
+.btn{all:unset;cursor:pointer;font:600 12.5px var(--f-display);letter-spacing:.03em;padding:7px 12px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--sheet)}
+.btn:hover{border-color:var(--copper);color:var(--copper)}
+.btn:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
+.btn.pri{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.btn.pri:hover{background:var(--copper);border-color:var(--copper);color:var(--sheet)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.readout{font:13px/1.7 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;overflow-x:auto;font-variant-numeric:tabular-nums}
+.readout .r{display:grid;grid-template-columns:76px max-content max-content;gap:0 16px;white-space:pre}
+.readout .r span:first-child{color:var(--muted)}
+.readout .r.res span:nth-child(2){color:var(--copper);font-weight:600}
+.err{color:var(--copper);font-size:13px}
+
+/* instruction encoding */
+.enc{display:grid;grid-template-columns:7fr 5fr 5fr 3fr 5fr 7fr;border:1px solid var(--rule);border-radius:4px;overflow:hidden;min-width:420px}
+.enc div{padding:5px 6px;border-right:1px solid var(--rule);text-align:center;font:11px/1.35 var(--f-mono)}
+.enc div:last-child{border-right:0}
+.enc b{display:block;font:600 10px var(--f-mono);color:var(--muted);letter-spacing:.05em}
+.enc .hlf{background:var(--hot2)}
+.scroll-x{overflow-x:auto}
+
+/* code */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule)}
+.tabs button{all:unset;cursor:pointer;padding:6px 12px;font:500 12.5px var(--f-mono);color:var(--muted);border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);background:var(--code-bg);border-color:var(--rule)}
+.tabs button:focus-visible{outline:2px solid var(--copper)}
+.code{background:var(--code-bg);border:1px solid var(--rule);border-top:0;border-radius:0 0 4px 4px;overflow-x:auto;padding:8px 0;font:12.5px/1.6 var(--f-mono)}
+.code .ln{display:flex;white-space:pre;padding-right:16px;border-left:3px solid transparent}
+.code .ln.on{background:var(--hot2);border-left-color:var(--copper)}
+.code .no{width:34px;flex:none;text-align:right;padding-right:12px;color:var(--muted);opacity:.7;user-select:none}
+.code .kw{color:var(--tag);font-weight:600}
+.code .num{color:var(--copper)}
+.code .sys{color:var(--idx)}
+.code .cm{color:var(--muted);font-style:italic}
+
+/* trace */
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps span{font:600 11px var(--f-mono);padding:3px 8px;border:1px solid var(--rule);border-radius:3px;color:var(--muted)}
+.steps span.on{border-color:var(--copper);color:var(--copper);background:var(--hot)}
+.steps span.done{color:var(--ink)}
+.tracebox{font-size:14px;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;min-height:66px}
+.tracebox b{font-family:var(--f-display)}
+
+/* registers */
+.regs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (max-width:620px){.regs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.reg{border:1px solid var(--rule);border-radius:4px;padding:5px 8px;background:var(--sheet);font:11.5px/1.4 var(--f-mono);min-width:0}
+.reg .n{display:flex;justify-content:space-between;font-weight:600}
+.reg .n i{font-style:normal;color:var(--copper)}
+.reg .v{color:var(--muted);font-variant-numeric:tabular-nums}
+.reg.z{border-style:dashed}
+.reg.hl{border-color:var(--copper);background:var(--hot)}
+
+/* cache */
+.bits{display:grid;grid-template-columns:repeat(32,minmax(14px,1fr));min-width:470px;font:11px var(--f-mono);text-align:center}
+.bits span{padding:3px 0;border-right:1px solid var(--sheet)}
+.bits .t{background:color-mix(in srgb,var(--tag) 22%,transparent)}
+.bits .i{background:color-mix(in srgb,var(--idx) 26%,transparent)}
+.bits .o{background:color-mix(in srgb,var(--off) 24%,transparent)}
+.bitlab{display:grid;grid-template-columns:20fr 6fr 6fr;min-width:470px;font:600 10.5px var(--f-mono);text-align:center;margin-top:2px}
+.bitlab span:nth-child(1){color:var(--tag)} .bitlab span:nth-child(2){color:var(--idx)} .bitlab span:nth-child(3){color:var(--off)}
+.verdict{font:700 15px var(--f-display);letter-spacing:.04em}
+.verdict.hit{color:var(--off)} .verdict.miss{color:var(--copper)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font:13px var(--f-mono);font-variant-numeric:tabular-nums}
+.stats b{display:block;font:600 10.5px var(--f-mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.cell{fill:var(--sheet);stroke:var(--rule);stroke-width:.8}
+.cell.v{fill:color-mix(in srgb,var(--line) 32%,var(--sheet))}
+.cell.hit{fill:var(--off)} .cell.fill{fill:var(--copper)}
+.setcol{fill:var(--hot2)}
+table.ways{border-collapse:collapse;font:12px var(--f-mono);font-variant-numeric:tabular-nums;width:100%;min-width:340px}
+table.ways th,table.ways td{border-bottom:1px solid var(--rule);padding:4px 8px;text-align:left}
+table.ways th{font:600 10.5px var(--f-mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+table.ways tr.hl td{background:var(--hot2)}
+.note{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.tog{cursor:pointer;outline:none}
+.tog:focus-visible circle{stroke-width:3}
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Desktop Computer Atlas</h1>
+      <p>Phase 1: the CPU and its on-chip memory. Click to zoom from the case down to logic gates.</p>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="sw"></i>click to zoom in</span>
+      <span><i class="sw l"></i>later phase</span>
+    </div>
+  </header>
+  <nav class="crumbs" id="crumbs" aria-label="Zoom path"></nav>
+  <div class="main">
+    <div class="stage-wrap">
+      <div class="stage" id="stage"></div>
+      <div class="tip" id="tip" role="tooltip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const stage=$('#stage'), panel=$('#panel'), crumbs=$('#crumbs'), tip=$('#tip');
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hx=n=>'0x'+(n>>>0).toString(16).toUpperCase().padStart(8,'0').replace(/^(.{4})/,'$1_');
+const bn=n=>(n>>>0).toString(2).padStart(32,'0').replace(/(.{4})(?=.)/g,'$1 ');
+const DEFS='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z"/></marker></defs>';
+
+/* Block helper: o = {x,y,w,h,t,s,go,note,id,cls,rot} */
+function B(o){
+  const kind=o.go?'hot':(o.note?'lock':'');
+  const lab=o.lab||o.t||'';
+  let a='';
+  if(o.go) a=`data-go="${o.go}" data-label="${esc(lab)}" tabindex="0" role="link" aria-label="Zoom into ${esc(lab)}"`;
+  else if(o.note) a=`data-note="${esc(o.note)}" data-label="${esc(lab)}" tabindex="0" aria-label="${esc(lab)}: ${esc(o.note)}"`;
+  const cx=o.x+o.w/2, cy=o.y+o.h/2;
+  const tr=o.rot?` transform="rotate(-90 ${cx} ${cy})"`:'';
+  const ty=o.s?cy-3:cy+4;
+  return `<g class="blk ${kind} ${o.cls||''}" ${o.id?`id="${o.id}"`:''} ${a}><rect class="b" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" rx="3"/>`+
+    (o.t?`<text class="t" x="${cx}" y="${ty}" text-anchor="middle"${tr}>${o.t}</text>`:'')+
+    (o.s?`<text class="s" x="${cx}" y="${cy+11}" text-anchor="middle"${tr}>${o.s}</text>`:'')+`</g>`;
+}
+const lead=(x1,y1,x2,y2,txt,anchor)=>`<path class="lead deco" d="M${x1} ${y1} L${x2} ${y2}"/><text class="lbl deco" x="${anchor==='end'?x2-4:x2+4}" y="${y2+4}" text-anchor="${anchor||'start'}">${txt}</text>`;
+
+/* ================= LEVEL STAGES ================= */
+
+function sTower(){
+  let fins='';for(let y=94;y<180;y+=6)fins+=`<line class="ln-thin" x1="304" y1="${y}" x2="372" y2="${y}"/>`;
+  return `<svg class="view" viewBox="0 0 640 520" role="img" aria-label="Desktop tower with side panel removed">${DEFS}
+  <rect class="fill-sheet" x="150" y="16" width="340" height="476" rx="10" stroke="var(--line)" stroke-width="2"/>
+  <rect class="fill-paper" x="164" y="30" width="312" height="448" rx="4" stroke="var(--rule)"/>
+  <rect class="fill-ink" x="172" y="492" width="44" height="8" rx="2"/><rect class="fill-ink" x="424" y="492" width="44" height="8" rx="2"/>
+  <g class="blk hot" data-go="motherboard" data-label="Motherboard" tabindex="0" role="link" aria-label="Zoom into the motherboard">
+    <rect class="b" x="236" y="44" width="226" height="282" rx="3"/>
+    <rect class="deco ln-ink" x="300" y="100" width="40" height="40" style="stroke:var(--copper)"/>
+    <line class="ln-thin deco" x1="250" y1="250" x2="420" y2="250"/><line class="ln-thin deco" x1="250" y1="296" x2="400" y2="296"/>
+    <rect class="deco ln-ink" x="404" y="292" width="30" height="24"/>
+  </g>
+  <g class="blk lock" data-note="Cooling is covered in a later phase." data-label="CPU cooler" tabindex="0">
+    <rect class="b" x="296" y="88" width="82" height="96"/>${fins}<rect class="b" x="284" y="96" width="12" height="80"/>
+  </g>
+  <g class="blk lock" data-note="DRAM sticks are the next phase: Memory." data-label="Memory (DIMMs)" tabindex="0">
+    <rect class="b" x="392" y="76" width="6" height="108"/><rect class="b" x="403" y="76" width="6" height="108"/><rect class="b" x="414" y="76" width="6" height="108"/><rect class="b" x="425" y="76" width="6" height="108"/>
+  </g>
+  <g class="blk lock" data-note="Graphics cards are covered in a later phase." data-label="Graphics card" tabindex="0">
+    <rect class="b" x="196" y="236" width="266" height="48"/><circle class="ln-thin deco" cx="250" cy="260" r="17"/><circle class="ln-thin deco" cx="320" cy="260" r="17"/>
+  </g>
+  <g class="blk lock" data-note="Airflow and cooling come in a later phase." data-label="Case fans" tabindex="0">
+    <rect class="b" x="166" y="58" width="14" height="92"/><rect class="b" x="166" y="166" width="14" height="92"/><rect class="b" x="460" y="62" width="14" height="88"/>
+  </g>
+  <rect class="fill-sheet" x="164" y="378" width="312" height="100" stroke="var(--rule)"/>
+  <g class="blk lock" data-note="Power delivery comes in a later phase." data-label="Power supply" tabindex="0"><rect class="b" x="324" y="392" width="140" height="76"/><circle class="ln-thin deco" cx="394" cy="430" r="26"/></g>
+  <g class="blk lock" data-note="SSDs and storage come in a later phase." data-label="Storage (SSD)" tabindex="0"><rect class="b" x="182" y="400" width="96" height="36"/></g>
+  <circle class="pulse" cx="320" cy="120" r="14"/>
+  <text class="cap deco" x="349" y="214" text-anchor="middle">CPU under cooler</text>
+  ${lead(166,104,144,104,'Front intake fans','end')}${lead(196,260,144,260,'Graphics card','end')}${lead(182,418,144,418,'Storage','end')}
+  ${lead(474,104,496,104,'Rear exhaust fan')}${lead(378,140,496,140,'CPU cooler')}${lead(431,176,496,176,'Memory')}
+  ${lead(462,310,496,310,'Motherboard (open)')}${lead(464,440,496,440,'Power supply')}
+  </svg>`;
+}
+
+function sBoard(){
+  let traces='';for(let i=0;i<7;i++){const y=96+i*14;traces+=`<path class="trace deco" d="M312 ${y} H${330+i*2} V${y} H${346+ (i%4)*16}"/>`;}
+  let pcie='';for(let i=0;i<6;i++){pcie+=`<path class="trace deco" d="M${214+i*12} 202 V${232+i*2} H${200+i*14} V268"/>`;}
+  return `<svg class="view" viewBox="0 0 640 520" role="img" aria-label="ATX motherboard">${DEFS}
+  <defs><pattern id="pins" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="var(--copper)" opacity=".7"/></pattern></defs>
+  <rect class="fill-sheet" x="80" y="20" width="384" height="480" rx="4" stroke="var(--line)" stroke-width="2"/>
+  ${[[92,32],[452,32],[92,488],[452,488],[290,340],[452,330]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="none" stroke="var(--muted)"/>`).join('')}
+  ${traces}${pcie}
+  <g class="blk hot" data-go="package" data-label="CPU socket" tabindex="0" role="link" aria-label="Zoom into the CPU socket">
+    <rect class="b" x="190" y="80" width="122" height="122" rx="3"/>
+    <rect x="204" y="94" width="94" height="94" fill="url(#pins)" stroke="var(--copper)" class="deco"/>
+    <path class="ln-ink deco" d="M190 96 h-8 v90 h8"/><line class="ln-ink deco" x1="182" y1="96" x2="178" y2="76"/>
+  </g>
+  <text class="lbl deco" x="251" y="220" text-anchor="middle">CPU socket · LGA (land grid array)</text>
+  ${B({x:128,y:66,w:30,h:142,note:'Voltage regulators come in the Power phase.',lab:'VRM (voltage regulator module)'})}
+  ${B({x:170,y:34,w:150,h:26,note:'Voltage regulators come in the Power phase.',lab:'VRM (voltage regulator module)'})}
+  ${B({x:84,y:40,w:36,h:160,note:'External ports come in the I/O phase.',lab:'Rear I/O'})}
+  <g class="blk lock" data-note="DIMM slots and DRAM are the next phase: Memory." data-label="Memory slots (DIMM)" tabindex="0">
+    ${[344,362,380,398].map(x=>`<rect class="b" x="${x}" y="46" width="9" height="210" rx="1"/>`).join('')}</g>
+  ${B({x:428,y:116,w:22,h:74,note:'Power delivery comes in a later phase.',lab:'24-pin ATX power'})}
+  ${B({x:100,y:268,w:260,h:13,note:'PCIe and the GPU come in the Interconnect phase.',lab:'PCIe x16 slot'})}
+  ${B({x:110,y:320,w:200,h:26,t:'M.2 SSD',note:'Storage comes in a later phase.'})}
+  ${B({x:100,y:380,w:120,h:10,note:'PCIe comes in the Interconnect phase.',lab:'PCIe x4 slot'})}
+  ${B({x:100,y:440,w:80,h:10,note:'PCIe comes in the Interconnect phase.',lab:'PCIe x1 slot'})}
+  ${B({x:332,y:376,w:76,h:76,t:'Chipset',note:'The chipset comes in the Interconnect phase.'})}
+  ${B({x:436,y:384,w:18,h:70,note:'Storage comes in a later phase.',lab:'SATA ports'})}
+  <text class="cap deco" x="230" y="262" text-anchor="middle">PCIe x16 · GPU</text>
+  ${lead(102,60,72,60,'Rear I/O','end')}${lead(143,190,72,190,'VRM','end')}<text class="lbl m deco" x="68" y="208" text-anchor="end">voltage</text><text class="lbl m deco" x="68" y="222" text-anchor="end">regulator</text>${lead(100,274,72,274,'PCIe x16','end')}${lead(100,385,72,385,'PCIe x4','end')}
+  ${lead(407,60,490,60,'DIMM slots')}${lead(450,150,490,150,'24-pin power')}${lead(330,120,490,104,'DDR5 traces')}${lead(408,414,490,414,'Chipset')}${lead(454,444,490,444,'SATA')}
+  <circle class="pulse" cx="251" cy="141" r="16"/>
+  </svg>`;
+}
+
+function sPackage(){
+  let caps='';
+  for(let x=112;x<=208;x+=16){caps+=`<rect class="fill-cu deco" x="${x}" y="90" width="9" height="5"/><rect class="fill-cu deco" x="${x}" y="230" width="9" height="5"/>`;}
+  for(let y=118;y<=206;y+=16){caps+=`<rect class="fill-cu deco" x="80" y="${y}" width="5" height="9"/><rect class="fill-cu deco" x="236" y="${y}" width="5" height="9"/>`;}
+  let bumps='';for(let x=186;x<=314;x+=8)bumps+=`<circle class="fill-ink deco" cx="${x}" cy="380" r="2.6"/>`;
+  let pads='',springs='';for(let x=60;x<=440;x+=16){pads+=`<rect class="fill-cu deco" x="${x}" y="412" width="10" height="4"/>`;springs+=`<path class="ln-ink deco" d="M${x+5} 416 l4 6 l-6 6 l6 6 l-4 6"/>`;}
+  let gridlines='';for(let i=1;i<4;i++){gridlines+=`<line class="ln-thin deco" x1="${108+i*26}" y1="116" x2="${108+i*26}" y2="212"/>`;}
+  return `<svg class="view" viewBox="0 0 640 520" role="img" aria-label="CPU package, top view and cross-section">${DEFS}
+  <text class="cap" x="40" y="26">Top view, heat spreader removed</text>
+  <rect class="fill-paper" x="40" y="40" width="240" height="240" rx="6" stroke="var(--line)" stroke-width="1.6"/>
+  <rect x="54" y="54" width="212" height="212" rx="4" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/>
+  ${caps}
+  <g class="blk hot" data-go="die" data-label="Silicon die" tabindex="0" role="link" aria-label="Zoom into the silicon die">
+    <rect class="b" x="106" y="110" width="110" height="108" rx="1"/>${gridlines}
+    <line class="ln-thin deco" x1="108" y1="164" x2="214" y2="164"/>
+  </g>
+  <circle class="pulse" cx="161" cy="164" r="16"/>
+  ${lead(216,150,300,150,'Silicon die (open)')}${lead(240,200,300,200,'Decoupling capacitors')}${lead(266,60,300,60,'Heat-spreader footprint')}${lead(278,262,300,262,'Package substrate ≈ 40 × 40 mm')}
+
+  <text class="cap" x="40" y="318">Cross-section, not to scale</text>
+  <path class="fill-sheet" stroke="var(--line)" stroke-width="1.6" d="M72 332 H428 V398 H416 V350 H84 V398 H72 Z"/>
+  <rect class="fill-cu deco" x="180" y="350" width="140" height="6" opacity=".55"/>
+  <g class="blk hot" data-go="die" data-label="Silicon die" tabindex="0" role="link" aria-label="Zoom into the silicon die">
+    <rect class="b" x="180" y="356" width="140" height="20"/>
+  </g>
+  ${bumps}
+  <rect class="fill-paper" x="56" y="384" width="388" height="28" stroke="var(--line)" stroke-width="1.4"/>
+  <line class="ln-thin deco" x1="56" y1="393" x2="444" y2="393"/><line class="ln-thin deco" x1="56" y1="402" x2="444" y2="402"/>
+  ${[200,240,280,300].map(x=>`<line class="ln-ink deco" x1="${x}" y1="384" x2="${x}" y2="412" style="stroke:var(--copper)"/>`).join('')}
+  ${pads}${springs}
+  <rect x="44" y="430" width="412" height="16" fill="none" stroke="var(--line)" stroke-dasharray="3 2"/>
+  <rect class="fill-sheet" x="30" y="448" width="440" height="22" stroke="var(--line)" stroke-width="1.4"/>
+  <path class="trace deco" d="M40 459 H460"/>
+  ${lead(428,340,484,340,'Integrated heat spreader (IHS)')}${lead(320,353,484,358,'Thermal interface (solder)')}${lead(320,366,484,376,'Silicon die, flipped (open)')}
+  ${lead(314,380,484,394,'Solder bumps (C4)')}${lead(444,398,484,412,'Substrate, ~10 layers')}${lead(450,414,484,430,'LGA pads')}${lead(456,438,484,448,'Socket spring contacts')}${lead(470,462,484,466,'Motherboard')}
+  </svg>`;
+}
+
+function sDie(){
+  let cores='';
+  for(let r=0;r<2;r++)for(let c=0;c<4;c++){
+    const x=108+c*108, y=r?298:32, n=r*4+c;
+    const l2y=r?y+4:y+104, ly=r?y+52:y+4;
+    let fine='';for(let i=1;i<4;i++)fine+=`<line class="ln-thin" x1="${x+i*25}" y1="${ly+4}" x2="${x+i*25}" y2="${ly+90}"/>`;
+    fine+=`<line class="ln-thin" x1="${x+4}" y1="${ly+46}" x2="${x+96}" y2="${ly+46}"/>`;
+    cores+=`<g class="blk hot" data-go="core" data-label="Core ${n}" tabindex="0" role="link" aria-label="Zoom into core ${n}">
+      <rect class="b" x="${x}" y="${y}" width="100" height="150"/><g class="deco">${fine}
+      <rect x="${x+4}" y="${l2y}" width="92" height="42" fill="none" stroke="var(--line)" stroke-dasharray="3 2"/>
+      <text class="mono" x="${x+50}" y="${l2y+25}" text-anchor="middle" style="fill:var(--muted)">L2</text>
+      <text class="t" x="${x+50}" y="${ly+50}" text-anchor="middle">Core ${n}</text></g></g>`;
+  }
+  let slices='';for(let i=0;i<8;i++){const x=110+i*53;slices+=`<rect class="b" x="${x}" y="192" width="49" height="96"/><text class="mono deco" x="${x+24.5}" y="214" text-anchor="middle" style="fill:var(--muted)">${i}</text>`;}
+  let stops='';for(let i=0;i<8;i++)stops+=`<circle class="fill-cu deco" cx="${134.5+i*53}" cy="240" r="3.4"/>`;
+  return `<svg class="view" viewBox="0 0 640 480" role="img" aria-label="Die floorplan with eight cores, shared L3, memory controller and I/O">${DEFS}
+  <rect class="fill-paper" x="20" y="20" width="600" height="440" stroke="var(--line)" stroke-width="2"/>
+  ${B({x:32,y:32,w:64,h:416,t:'Memory controller · DDR5 PHY',go:'hierarchy',lab:'Memory controller',rot:1})}
+  ${B({x:544,y:32,w:64,h:416,t:'PCIe · I/O · system agent',note:'Interconnect, I/O, IOMMU and DMA come in a later phase.',lab:'I/O and PCIe',rot:1})}
+  ${cores}
+  <g class="blk hot" data-go="hierarchy" data-label="Shared L3 cache" tabindex="0" role="link" aria-label="Zoom into the memory hierarchy">${slices}
+  <text class="t" x="320" y="276" text-anchor="middle">Shared L3 cache · 8 slices · 32 MiB</text></g>
+  <rect x="106" y="234" width="428" height="12" rx="6" fill="none" stroke="var(--copper)" stroke-width="1.6" class="deco"/>${stops}
+  <path class="trace deco" d="M96 240 H106 M534 240 H544" style="opacity:1;stroke-width:1.6"/>
+  </svg>`;
+}
+
+const CORE_TRACE=[
+  {k:'Ready',ids:[],t:'Press <b>Next</b> to send <code>add x5, x6, x7</code> through the core. It computes x5 = x6 + x7, with x6 = 20 and x7 = 22.'},
+  {k:'Fetch',ids:['c-bp','c-l1i','c-fetch'],t:'<b>Fetch.</b> The branch predictor says the next instruction is at PC <code>0x0000_1000</code>. Fetch reads 4 bytes from the L1 I-cache: <code>0x007302B3</code>.'},
+  {k:'Decode',ids:['c-dec'],t:'<b>Decode.</b> The 32 bits are split into fields: opcode <code>0110011</code> means a register-register ALU operation. rd = x5, rs1 = x6, rs2 = x7, funct3 = 000, funct7 = 0000000, so the operation is ADD.'},
+  {k:'Rename',ids:['c-ren','c-rob'],t:'<b>Rename.</b> x5 gets a fresh physical register, p41. x6 and x7 currently live in p17 and p23. The instruction takes the next slot at the tail of the reorder buffer.'},
+  {k:'Issue',ids:['c-sch','c-rf'],t:'<b>Schedule and read.</b> The scheduler waits until p17 and p23 are ready, then issues the µop to a free ALU and reads 20 and 22 from the register file.'},
+  {k:'Execute',ids:['c-alu0'],t:'<b>Execute.</b> ALU 0 computes 20 + 22 = 42 in one clock cycle. The result is forwarded straight to any waiting instruction that needs x5. Open ALU 0 to see this happen in Verilog.'},
+  {k:'Commit',ids:['c-rf','c-rob'],t:'<b>Writeback and commit.</b> 42 is written into p41. When the instruction reaches the head of the reorder buffer it commits: x5 now officially means p41, and the old register is freed.'}
+];
+function sCore(){
+  return `<svg class="view" viewBox="0 0 640 492" role="img" aria-label="Block diagram of one CPU core">${DEFS}
+  ${B({id:'c-bp',x:20,y:20,w:120,h:48,t:'Branch predictor',s:'guesses next PC'})}
+  ${B({id:'c-l1i',x:156,y:20,w:140,h:48,t:'L1 I-cache',s:'32 KiB',go:'cache',lab:'L1 instruction cache'})}
+  ${B({id:'c-fetch',x:312,y:20,w:120,h:48,t:'Fetch',s:'PC → bytes'})}
+  ${B({id:'c-dec',x:448,y:20,w:172,h:48,t:'Decode',s:'bits → µops'})}
+  ${B({id:'c-rob',x:20,y:100,w:280,h:48,t:'Reorder buffer (ROB)',s:'keeps program order'})}
+  ${B({id:'c-ren',x:316,y:100,w:304,h:48,t:'Rename / allocate',s:'x0–x31 → physical regs'})}
+  ${B({id:'c-sch',x:20,y:180,w:600,h:48,t:'Scheduler',s:'issues each µop once its inputs are ready'})}
+  ${B({id:'c-rf',x:20,y:260,w:600,h:44,t:'Register file',s:'operands in, results back',go:'regfile'})}
+  ${B({id:'c-alu0',x:20,y:336,w:84,h:52,t:'ALU 0',s:'add·logic·shift',go:'alu'})}
+  ${B({id:'c-alu1',x:112,y:336,w:84,h:52,t:'ALU 1',s:'add·logic·shift',go:'alu'})}
+  ${B({id:'c-alu2',x:204,y:336,w:84,h:52,t:'ALU 2',s:'add·logic·shift',go:'alu'})}
+  ${B({id:'c-alu3',x:296,y:336,w:84,h:52,t:'ALU 3',s:'add·logic·shift',go:'alu'})}
+  ${B({id:'c-br',x:388,y:336,w:70,h:52,t:'Branch',s:'resolve'})}
+  ${B({id:'c-mul',x:466,y:336,w:70,h:52,t:'Mul/Div',note:'Multiplier and divider come in a later phase.'})}
+  ${B({id:'c-lsu',x:544,y:336,w:76,h:52,t:'Load/Store',s:'address gen'})}
+  ${B({id:'c-l2',x:20,y:420,w:250,h:52,t:'L2 cache',s:'1 MiB · ~14 cycles',go:'hierarchy',lab:'Memory hierarchy'})}
+  ${B({id:'c-l1d',x:286,y:420,w:180,h:52,t:'L1 D-cache',s:'32 KiB · ~5 cycles',go:'cache',lab:'L1 data cache'})}
+  ${B({id:'c-fp',x:482,y:420,w:138,h:52,t:'FP / Vector',note:'Floating point and vector units come in a later phase.'})}
+  <g class="deco">
+  <path class="arr" d="M140 44 H154"/><path class="arr" d="M296 44 H310"/><path class="arr" d="M432 44 H446"/>
+  <path class="arr" d="M534 68 V98"/><path class="arr" d="M316 124 H302"/><path class="arr" d="M468 148 V178"/><path class="arr" d="M320 228 V258"/>
+  ${[62,154,246,338,423,501,582].map(x=>`<path class="arr" d="M${x} 304 V334"/>`).join('')}
+  <path class="arr" d="M620 362 H632 V282 H622"/><text class="mono" x="628" y="320" text-anchor="end" style="fill:var(--muted)" transform="rotate(-90 628 320)">results</text>
+  <path class="arr" d="M582 388 V404 H376 V418"/><path class="arr" d="M284 446 H272"/><path class="arr" d="M272 446 H284" style="marker-end:none;marker-start:url(#ah)"/>
+  <path class="arr d" d="M226 68 V84 H10 V446 H18"/>
+  </g></svg>
+  <div class="tool" id="trace">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <span class="sec-h" style="margin:0">Follow an instruction · <code class="k">add x5, x6, x7</code></span>
+      <div class="row"><button class="btn" id="tPrev">Back</button><button class="btn pri" id="tNext">Next</button></div>
+    </div>
+    <div class="steps" id="tSteps"></div>
+    <div class="tracebox" id="tText"></div>
+  </div>`;
+}
+function initCore(){
+  let i=0;
+  const steps=$('#tSteps');
+  steps.innerHTML=CORE_TRACE.slice(1).map((s,k)=>`<span data-k="${k+1}">${k+1} ${s.k}</span>`).join('');
+  const all=stage.querySelectorAll('.blk[id^="c-"]');
+  function draw(){
+    all.forEach(e=>e.classList.remove('on'));
+    CORE_TRACE[i].ids.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('on')});
+    steps.querySelectorAll('span').forEach(s=>{const k=+s.dataset.k;s.className=k===i?'on':(k<i?'done':'')});
+    $('#tText').innerHTML=CORE_TRACE[i].t;annotate($('#tText'),'core',true);
+    $('#tPrev').disabled=i===0;
+    $('#tNext').textContent=i===CORE_TRACE.length-1?'Restart':'Next';
+  }
+  $('#tNext').onclick=()=>{i=i===CORE_TRACE.length-1?0:i+1;draw()};
+  $('#tPrev').onclick=()=>{if(i>0)i--;draw()};
+  draw();
+}
+
+/* ---------- Register file ---------- */
+const ABI=['zero','ra','sp','gp','tp','t0','t1','t2','s0/fp','s1','a0','a1','a2','a3','a4','a5','a6','a7','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','t3','t4','t5','t6'];
+const ROLE=i=>i===0?'always 0':i===1?'return address':i===2?'stack pointer':i===3?'global pointer':i===4?'thread pointer':(i>=5&&i<=7)||i>=28?'temporary':i===8||i===9||(i>=18&&i<=27)?'saved':i<=11?'argument / return':'argument';
+const REGVAL={1:0x00001040,2:0x7FFFFFF0,3:0x10000800,5:42,6:20,7:22,10:42};
+const RF_V=`// rv32i_regfile.v: 32 x 32-bit registers, 2 read ports, 1 write port
+module rv32i_regfile (
+    input  wire        clk,
+    input  wire [4:0]  rs1_addr, rs2_addr, rd_addr,
+    input  wire        rd_we,           // write enable from writeback
+    input  wire [31:0] rd_data,
+    output wire [31:0] rs1_data, rs2_data
+);
+    reg [31:0] regs [1:31];             // x0 is not stored: it always reads 0
+
+    assign rs1_data = (rs1_addr == 5'd0) ? 32'b0 : regs[rs1_addr];
+    assign rs2_data = (rs2_addr == 5'd0) ? 32'b0 : regs[rs2_addr];
+
+    always @(posedge clk)
+        if (rd_we && rd_addr != 5'd0)
+            regs[rd_addr] <= rd_data;
+endmodule`;
+function sRegfile(){
+  const cells=ABI.map((a,i)=>`<div class="reg ${i===0?'z':''} ${[5,6,7].includes(i)?'hl':''}"><div class="n">x${i}<i>${a}</i></div><div class="v">${hx(REGVAL[i]||0)}</div><div class="v" style="font-size:10.5px">${ROLE(i)}</div></div>`).join('');
+  return `<svg class="view" viewBox="0 0 640 170" role="img" aria-label="Register file ports">${DEFS}
+   <rect class="fill-paper" x="220" y="20" width="200" height="130" stroke="var(--line)" stroke-width="1.6"/>
+   <text class="lbl" x="320" y="78" text-anchor="middle" style="font-weight:600">32 × 32-bit</text>
+   <text class="mono" x="320" y="96" text-anchor="middle" style="fill:var(--muted)">x0 … x31</text>
+   <path class="arr" d="M80 50 H218"/><text class="mono" x="80" y="44">rs1_addr = 6</text>
+   <path class="arr" d="M80 110 H218"/><text class="mono" x="80" y="104">rs2_addr = 7</text>
+   <path class="arr" d="M422 50 H560"/><text class="mono" x="560" y="44" text-anchor="end">rs1_data = 20</text>
+   <path class="arr" d="M422 110 H560"/><text class="mono" x="560" y="104" text-anchor="end">rs2_data = 22</text>
+   <path class="arr" d="M320 168 V152" style="stroke:var(--copper)"/><text class="mono" x="330" y="166" style="fill:var(--copper)">write x5 ← 42 on clock edge</text>
+   <text class="cap" x="80" y="140">2 read ports</text><text class="cap" x="560" y="140" text-anchor="end">to the ALU</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Architectural registers after <code class="k">add x5, x6, x7</code></span><div class="regs">${cells}</div></div>
+  <div class="tool"><span class="sec-h">Verilog</span>${codeBlock(RF_V)}</div>`;
+}
+
+/* ---------- Verilog highlighter ---------- */
+const KW=new Set('module endmodule input output wire reg always begin end case endcase default assign localparam initial genvar generate endgenerate for if else posedge negedge'.split(' '));
+function hlLine(line){
+  let code=line,cm='';const ci=line.indexOf('//');
+  if(ci>=0){code=line.slice(0,ci);cm=line.slice(ci);}
+  code=esc(code).replace(/(\$\w+)|(\d+'s?[bdh][0-9a-fA-F_xz]+)|\b([A-Za-z_]\w*)\b|\b(\d+)\b/g,(m,sys,num,word,dec)=>{
+    if(sys)return `<span class="sys">${sys}</span>`;
+    if(num)return `<span class="num">${num}</span>`;
+    if(word)return KW.has(word)?`<span class="kw">${word}</span>`:word;
+    if(dec)return `<span class="num">${dec}</span>`;return m;});
+  return code+(cm?`<span class="cm">${esc(cm)}</span>`:'');
+}
+function codeBlock(src,id){
+  return `<div class="code" ${id?`id="${id}"`:''} style="border-top:1px solid var(--rule);border-radius:4px">${src.split('\n').map((l,i)=>`<div class="ln" data-l="${i}"><span class="no">${i+1}</span><span>${hlLine(l)||' '}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- ALU ---------- */
+const ALU_V=`// rv32i_alu.v: 32-bit integer ALU for a RISC-V RV32I core
+module rv32i_alu (
+    input  wire [31:0] a,        // operand A (from rs1)
+    input  wire [31:0] b,        // operand B (rs2 or immediate)
+    input  wire [3:0]  alu_op,   // {funct7[5], funct3}
+    output reg  [31:0] result,
+    output wire        zero      // result == 0, used by branches
+);
+    localparam ADD  = 4'b0_000,
+               SUB  = 4'b1_000,
+               SLL  = 4'b0_001,
+               SLT  = 4'b0_010,
+               SLTU = 4'b0_011,
+               XOR  = 4'b0_100,
+               SRL  = 4'b0_101,
+               SRA  = 4'b1_101,
+               OR   = 4'b0_110,
+               AND  = 4'b0_111;
+
+    wire [4:0] shamt = b[4:0];   // RV32 shifts use only the low 5 bits
+
+    always @(*) begin
+        case (alu_op)
+            ADD:  result = a + b;
+            SUB:  result = a - b;
+            SLL:  result = a << shamt;
+            SLT:  result = {31'b0, $signed(a) < $signed(b)};
+            SLTU: result = {31'b0, a < b};
+            XOR:  result = a ^ b;
+            SRL:  result = a >> shamt;
+            SRA:  result = $signed(a) >>> shamt;
+            OR:   result = a | b;
+            AND:  result = a & b;
+            default: result = 32'b0;
+        endcase
+    end
+
+    assign zero = (result == 32'b0);
+endmodule`;
+const ALU_SH=`// rv32i_alu_shared.v: same interface, one adder for ADD, SUB, SLT, SLTU
+module rv32i_alu_shared (
+    input  wire [31:0] a, b,
+    input  wire [3:0]  alu_op,          // {funct7[5], funct3}
+    output reg  [31:0] result,
+    output wire        zero
+);
+    wire [2:0]  f3     = alu_op[2:0];
+    wire        sub_en = alu_op[3] | (f3 == 3'b010) | (f3 == 3'b011);
+    wire [31:0] b_in   = sub_en ? ~b : b;                  // a - b = a + ~b + 1
+    wire [32:0] sum    = {1'b0, a} + {1'b0, b_in} + {32'b0, sub_en};
+    wire        lt_u   = ~sum[32];                         // no carry out: a < b
+    wire        lt_s   = (a[31] ^ b[31]) ? a[31] : sum[31];
+    wire [4:0]  shamt  = b[4:0];
+    wire [31:0] sra    = $signed(a) >>> shamt;             // copies the sign bit
+
+    always @(*) begin
+        case (f3)
+            3'b000:  result = sum[31:0];                   // ADD / SUB
+            3'b001:  result = a << shamt;                  // SLL
+            3'b010:  result = {31'b0, lt_s};               // SLT
+            3'b011:  result = {31'b0, lt_u};               // SLTU
+            3'b100:  result = a ^ b;                       // XOR
+            3'b101:  result = alu_op[3] ? sra : (a >> shamt); // SRA / SRL
+            3'b110:  result = a | b;                       // OR
+            default: result = a & b;                       // AND
+        endcase
+    end
+
+    assign zero = (result == 32'b0);
+endmodule`;
+const ALU_TB=`// tb_alu.v: a tiny self-checking testbench
+module tb_alu;
+    reg  [31:0] a, b;
+    reg  [3:0]  op;
+    wire [31:0] y;
+    wire        z;
+
+    rv32i_alu dut (.a(a), .b(b), .alu_op(op), .result(y), .zero(z));
+
+    task check(input [31:0] want);
+        if (y !== want) $display("FAIL op=%b a=%h b=%h y=%h", op, a, b, y);
+    endtask
+
+    initial begin
+        a = 32'd20;  b = 32'd22;  op = 4'b0_000; #1 check(32'd42);     // ADD
+        op = 4'b1_000;                           #1 check(-32'sd2);    // SUB
+        a = -32'sd5; b = 32'd3;   op = 4'b0_010; #1 check(32'd1);      // SLT
+        op = 4'b0_011;                           #1 check(32'd0);      // SLTU
+        a = 32'h8000_0000; b = 32'd4; op = 4'b1_101; #1 check(32'hF800_0000); // SRA
+        $display("done");
+        $finish;
+    end
+endmodule`;
+const OPS=[
+  {k:'ADD',f3:0,f7:0,blk:['add'],d:'a + b'},
+  {k:'SUB',f3:0,f7:32,blk:['add'],d:'a − b'},
+  {k:'SLL',f3:1,f7:0,blk:['shift'],d:'a << b[4:0]'},
+  {k:'SLT',f3:2,f7:0,blk:['add','cmp'],d:'signed a < b ? 1 : 0'},
+  {k:'SLTU',f3:3,f7:0,blk:['add','cmp'],d:'unsigned a < b ? 1 : 0'},
+  {k:'XOR',f3:4,f7:0,blk:['logic'],d:'a ^ b'},
+  {k:'SRL',f3:5,f7:0,blk:['shift'],d:'a >> b[4:0], fill with 0'},
+  {k:'SRA',f3:5,f7:32,blk:['shift'],d:'a >> b[4:0], fill with sign'},
+  {k:'OR',f3:6,f7:0,blk:['logic'],d:'a | b'},
+  {k:'AND',f3:7,f7:0,blk:['logic'],d:'a & b'}
+];
+function aluCompute(k,a,b){
+  a>>>=0;b>>>=0;const sh=b&31;
+  switch(k){
+    case'ADD':return (a+b)>>>0; case'SUB':return (a-b)>>>0; case'SLL':return (a<<sh)>>>0;
+    case'SLT':return ((a|0)<(b|0))?1:0; case'SLTU':return a<b?1:0; case'XOR':return (a^b)>>>0;
+    case'SRL':return a>>>sh; case'SRA':return ((a|0)>>sh)>>>0; case'OR':return (a|b)>>>0; case'AND':return (a&b)>>>0;}
+  return 0;
+}
+function parseNum(s){
+  s=String(s).trim().replace(/_/g,'');
+  if(/^-?0x[0-9a-f]+$/i.test(s)){const neg=s[0]==='-';const v=parseInt(s.replace(/^-?0x/i,''),16);if(v>0xFFFFFFFF)return null;return (neg?-v:v)>>>0;}
+  if(/^-?\d+$/.test(s)){const v=Number(s);if(v>4294967295||v<-2147483648)return null;return v>>>0;}
+  if(/^0b[01]+$/i.test(s)){const v=parseInt(s.slice(2),2);if(v>0xFFFFFFFF)return null;return v>>>0;}
+  return null;
+}
+function sAlu(){
+  return `<svg class="view" viewBox="0 0 640 290" role="img" aria-label="ALU block diagram">${DEFS}
+  <text class="cap" x="20" y="16">Inputs</text>
+  ${B({x:20,y:62,w:58,h:36,t:'A'})}${B({x:20,y:196,w:58,h:36,t:'B'})}
+  <g class="deco">
+   <path class="w" d="M78 80 H110 V48 H150 M110 80 V176 H150 M110 80 V240 H150"/>
+   <path class="w" d="M78 214 H124 V60 H150 M124 214 V190 H150 M124 214 V252 H150"/>
+   <path class="w" d="M124 120 H150"/>
+   <circle class="dot" cx="110" cy="80" r="3"/><circle class="dot" cx="124" cy="214" r="3"/><circle class="dot" cx="124" cy="190" r="3"/><circle class="dot" cx="110" cy="176" r="3"/>
+  </g>
+  ${B({id:'a-add',x:150,y:28,w:180,h:54,t:'Adder / subtractor',s:'open → gate level',go:'gates',lab:'Adder at gate level'})}
+  ${B({id:'a-cmp',x:150,y:100,w:180,h:40,t:'Compare (sign / carry)'})}
+  ${B({id:'a-logic',x:150,y:158,w:180,h:48,t:'Logic unit',s:'AND · OR · XOR'})}
+  ${B({id:'a-shift',x:150,y:222,w:180,h:48,t:'Barrel shifter',s:'SLL · SRL · SRA'})}
+  <g class="deco">
+   <path class="w" d="M240 82 V100"/>
+   <path id="w-add" class="w" d="M330 55 H420"/><path id="w-cmp" class="w" d="M330 120 H420"/>
+   <path id="w-logic" class="w" d="M330 182 H420"/><path id="w-shift" class="w" d="M330 246 H420"/>
+   <path id="mux" class="gate" d="M420 30 L466 60 L466 236 L420 266 Z"/>
+   <text class="mono" x="443" y="152" text-anchor="middle" transform="rotate(-90 443 152)">MUX</text>
+   <path class="w" d="M443 8 V44"/><text class="mono" x="452" y="16">alu_op</text>
+   <path id="w-out" class="w hi" d="M466 148 H560"/><path class="w" d="M520 148 V206"/>
+   <circle class="dot hi" cx="520" cy="148" r="3"/>
+   <rect x="496" y="206" width="48" height="26" rx="3" class="gate"/><text class="mono" x="520" y="223" text-anchor="middle">== 0</text>
+   <path class="w" d="M544 219 H570"/>
+  </g>
+  <text class="lbl" x="566" y="152" style="font-weight:600">result</text><text class="lbl" x="576" y="223">zero</text>
+  </svg>
+  <div class="tool">
+    <span class="sec-h">Run the ALU</span>
+    <div class="row">
+      <div class="field"><label for="aluA">A (x6)</label><input type="text" id="aluA" value="20" spellcheck="false" autocomplete="off"></div>
+      <div class="field"><label for="aluB">B (x7)</label><input type="text" id="aluB" value="22" spellcheck="false" autocomplete="off"></div>
+      <div class="field"><label for="aluOp">Operation</label><select id="aluOp">${OPS.map(o=>`<option value="${o.k}">${o.k} · ${o.d}</option>`).join('')}</select></div>
+    </div>
+    <div class="row">
+      <button class="btn" data-pre="20,22,ADD">20 + 22</button>
+      <button class="btn" data-pre="0x7FFFFFFF,1,ADD">Signed overflow</button>
+      <button class="btn" data-pre="-5,3,SLT">−5 &lt; 3 signed</button>
+      <button class="btn" data-pre="-5,3,SLTU">−5 &lt; 3 unsigned</button>
+      <button class="btn" data-pre="0x80000000,4,SRA">Arithmetic shift</button>
+      <button class="btn" data-pre="7,7,SUB">7 − 7 sets zero</button>
+    </div>
+    <div class="err" id="aluErr" hidden></div>
+    <div class="readout" id="aluOut"></div>
+    <span class="sec-h" style="margin-bottom:0">Machine code for <code class="k" id="aluAsm">add x5, x6, x7</code> · <span id="aluHex"></span></span>
+    <div class="scroll-x"><div class="enc" id="aluEnc"></div></div>
+  </div>
+  <div class="tool">
+    <span class="sec-h">Verilog · the highlighted line is the one this operation uses</span>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="beh">rv32i_alu.v</button>
+      <button role="tab" aria-selected="false" data-tab="sh">shared adder</button>
+      <button role="tab" aria-selected="false" data-tab="tb">testbench</button>
+    </div>
+    <div id="aluCode"></div>
+  </div>`;
+}
+function initAlu(){
+  let tab='beh';
+  const srcs={beh:ALU_V,sh:ALU_SH,tb:ALU_TB};
+  const box=$('#aluCode');
+  function renderCode(){box.innerHTML=codeBlock(srcs[tab]).replace('style="border-top:1px solid var(--rule);border-radius:4px"','');}
+  function markCode(op){
+    const lines=box.querySelectorAll('.ln');const src=srcs[tab].split('\n');let first=null;
+    lines.forEach((ln,i)=>{
+      const L=src[i];let on=false;
+      if(tab==='beh') on=L.trim().startsWith(op.k+':');
+      else if(tab==='sh'){
+        on=new RegExp('//.*\\b'+op.k+'\\b').test(L)&&/result\s*=/.test(L);
+        if(op.blk.includes('add')&&/^\s*wire \[32:0\] sum/.test(L))on=true;
+        if(op.blk.includes('add')&&/sub_en =/.test(L)&&op.k!=='ADD')on=true;
+        if(op.k==='SLT'&&/lt_s\s+=/.test(L))on=true;
+        if(op.k==='SLTU'&&/lt_u\s+=/.test(L))on=true;
+        if(op.k==='SRA'&&/wire \[31:0\] sra/.test(L))on=true;
+      }
+      ln.classList.toggle('on',on);if(on&&first===null)first=ln;
+    });
+  }
+  function run(){
+    const a=parseNum($('#aluA').value), b=parseNum($('#aluB').value);
+    const op=OPS.find(o=>o.k===$('#aluOp').value);
+    const err=$('#aluErr');
+    if(a===null||b===null){err.hidden=false;err.textContent='Enter a 32-bit number: decimal like 42 or −7, hex like 0x2A, or binary like 0b101010.';return;}
+    err.hidden=true;
+    const r=aluCompute(op.k,a,b);LAST.v=r;LAST.op=op.k;
+    const row=(n,v,cls)=>`<div class="r ${cls||''}"><span>${n}</span><span>${bn(v)}</span><span>${hx(v)}  u=${v>>>0}  s=${v|0}</span></div>`;
+    let extra='';
+    if(op.k==='ADD'&&(((a^r)&(b^r))>>>31))extra='<div class="note" style="margin-top:6px;font-family:var(--f-body)">Signed overflow: two positive numbers produced a negative result. RISC-V does not trap on this; software checks if it cares.</div>';
+    if(op.k==='ADD'&&(a+b)>0xFFFFFFFF)extra+='<div class="note" style="margin-top:6px;font-family:var(--f-body)">The carry out of bit 31 is discarded: results wrap modulo 2³².</div>';
+    $('#aluOut').innerHTML=row('A',a)+row('B',b)+row('result',r,'res')+`<div class="r"><span>zero</span><span>${r===0?1:0}</span><span>alu_op = ${(op.f7?'1':'0')}_${op.f3.toString(2).padStart(3,'0')}</span></div>`+extra;
+    ['add','cmp','logic','shift'].forEach(k=>{
+      const on=op.blk.includes(k);
+      document.getElementById('a-'+k).classList.toggle('on',on);
+      const w=document.getElementById('w-'+k);if(w)w.classList.toggle('hi',k==='cmp'?on:(on&&!(k==='add'&&op.blk.includes('cmp'))));
+    });
+    $('#mux').classList.add('hi');
+    const word=((op.f7<<25)|(7<<20)|(6<<15)|(op.f3<<12)|(5<<7)|0x33)>>>0;
+    $('#aluAsm').textContent=op.k.toLowerCase()+' x5, x6, x7';
+    $('#aluHex').textContent=hx(word);
+    const f=[['funct7',op.f7,7],['rs2 = x7',7,5],['rs1 = x6',6,5],['funct3',op.f3,3],['rd = x5',5,5],['opcode',0x33,7]];
+    $('#aluEnc').innerHTML=f.map(([n,v,w],i)=>`<div class="${(i===0||i===3)?'hlf':''}"><b>${n}</b>${v.toString(2).padStart(w,'0')}</div>`).join('');
+    markCode(op);
+  }
+  renderCode();
+  stage.querySelectorAll('.tabs button').forEach(bt=>bt.onclick=()=>{
+    tab=bt.dataset.tab;stage.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===bt));renderCode();run();});
+  ['aluA','aluB'].forEach(id=>$('#'+id).addEventListener('input',run));
+  $('#aluOp').addEventListener('change',run);
+  stage.querySelectorAll('[data-pre]').forEach(bt=>bt.onclick=()=>{const [a,b,k]=bt.dataset.pre.split(',');$('#aluA').value=a;$('#aluB').value=b;$('#aluOp').value=k;run();});
+  run();
+}
+
+/* ---------- Gates ---------- */
+const FA_V=`// full_adder.v and a 4-bit ripple-carry adder built from it
+module full_adder (input a, b, cin, output s, cout);
+    wire p = a ^ b;                       // propagate
+    assign s    = p ^ cin;
+    assign cout = (a & b) | (p & cin);    // generate OR (propagate AND carry-in)
+endmodule
+
+module ripple_adder4 (input [3:0] a, b, input cin,
+                      output [3:0] s, output cout);
+    wire [4:0] c;
+    assign c[0] = cin;
+    genvar i;
+    generate for (i = 0; i < 4; i = i + 1) begin : fa
+        full_adder u (.a(a[i]), .b(b[i]), .cin(c[i]), .s(s[i]), .cout(c[i+1]));
+    end endgenerate
+    assign cout = c[4];
+endmodule`;
+const G={a:6,b:7,cin:0,sel:0};
+const LAST={v:42,op:'ADD'};
+function faBits(){
+  const out=[];let c=G.cin;
+  for(let i=0;i<4;i++){const a=(G.a>>i)&1,b=(G.b>>i)&1,p=a^b,s=p^c,g=a&b,t=p&c,co=g|t;out.push({a,b,cin:c,p,s,g,t,co});c=co;}
+  return out;
+}
+function gateShape(type,gx,gy,on){
+  const cls='gate'+(on?' hi':'');
+  if(type==='and')return `<path class="${cls}" d="M${gx} ${gy} h30 a25 25 0 0 1 0 50 h-30 Z"/>`;
+  const or=`<path class="${cls}" d="M${gx} ${gy} q14 25 0 50 q40 0 60 -25 q-20 -25 -60 -25 Z"/>`;
+  if(type==='or')return or;
+  return `<path class="w${on?' hi':''}" d="M${gx-8} ${gy} q14 25 0 50"/>`+or;
+}
+function sGatesRipple(){
+  const f=faBits();let s='';
+  for(let i=0;i<4;i++){
+    const x=480-i*148, d=f[i], sel=G.sel===i;
+    s+=`<g class="tog" data-fa="${i}" tabindex="0" role="button" aria-label="Show full adder ${i} at gate level">
+      <rect x="${x}" y="92" width="110" height="68" rx="4" class="gate${sel?' hi':''}" style="${sel?'stroke-width:2.6;fill:var(--hot)':''}"/>
+      <text class="t" x="${x+55}" y="122" text-anchor="middle" style="font:600 13px var(--f-display)">FA${i}</text>
+      <text class="mono" x="${x+55}" y="140" text-anchor="middle" style="fill:var(--muted)">bit ${i}</text></g>`;
+    s+=`<path class="w${d.a?' hi':''}" d="M${x+30} 54 V92"/><path class="w${d.b?' hi':''}" d="M${x+80} 54 V92"/>`;
+    s+=tog(`a${i}`,x+30,40,d.a,`A${i}`)+tog(`b${i}`,x+80,40,d.b,`B${i}`);
+    s+=`<path class="w${d.s?' hi':''}" d="M${x+55} 160 V194"/><circle cx="${x+55}" cy="206" r="12" class="gate${d.s?' hi':''}" style="${d.s?'fill:var(--copper)':''}"/><text class="mono" x="${x+55}" y="210" text-anchor="middle" style="font-weight:600;${d.s?'fill:var(--sheet)':''}">${d.s}</text><text class="mono" x="${x+74}" y="210">S${i}</text>`;
+    const nx=i<3?x-38:28;
+    s+=`<path class="w${d.co?' hi':''}" d="M${x} 126 H${nx}"/><text class="mono" x="${(x+nx)/2}" y="120" text-anchor="middle" style="fill:${d.co?'var(--copper)':'var(--muted)'}">c${i+1}=${d.co}</text>`;
+  }
+  s+=`<path class="w${G.cin?' hi':''}" d="M608 126 H590"/>`+tog('cin',620,126,G.cin,'');
+  s+=`<text class="mono" x="620" y="156" text-anchor="middle">Cin</text>`;
+  const co=f[3].co;
+  s+=`<circle cx="16" cy="126" r="12" class="gate${co?' hi':''}" style="${co?'fill:var(--copper)':''}"/><text class="mono" x="16" y="130" text-anchor="middle" style="font-weight:600;${co?'fill:var(--sheet)':''}">${co}</text><text class="mono" x="16" y="156" text-anchor="middle">Cout</text>`;
+  return `<svg class="view" viewBox="0 0 640 230" role="img" aria-label="4-bit ripple carry adder">${s}</svg>`;
+}
+function tog(id,cx,cy,v,lab){
+  return `<g class="tog" data-bit="${id}" tabindex="0" role="switch" aria-checked="${!!v}" aria-label="${lab||'carry in'} = ${v}">
+   <circle cx="${cx}" cy="${cy}" r="12" class="gate${v?' hi':''}" style="${v?'fill:var(--copper)':''}"/>
+   <text class="mono" x="${cx}" y="${cy+4}" text-anchor="middle" style="font-weight:600;${v?'fill:var(--sheet)':''}">${v}</text>
+   ${lab?`<text class="mono" x="${cx}" y="${cy-17}" text-anchor="middle" style="fill:var(--muted)">${lab}</text>`:''}</g>`;
+}
+function sGatesFA(){
+  const d=faBits()[G.sel], i=G.sel;
+  const W=(v,path)=>`<path class="w${v?' hi':''}" d="${path}"/>`;
+  const J=(v,x,y)=>`<circle class="dot${v?' hi':''}" cx="${x}" cy="${y}" r="3.2"/>`;
+  const V=(v,x,y,n)=>`<text class="mono" x="${x}" y="${y}" style="fill:${v?'var(--copper)':'var(--muted)'};font-weight:600">${n}=${v}</text>`;
+  return `<svg class="view" viewBox="0 0 640 260" role="img" aria-label="Full adder ${i} at gate level">
+   ${W(d.a,'M52 55 H170 M110 55 V125 H350')}${J(d.a,110,55)}
+   ${W(d.b,'M52 75 H170 M130 75 V145 H350')}${J(d.b,130,75)}
+   ${W(d.p,'M228 65 H280 V55 H350 M280 65 V195 H350')}${J(d.p,280,65)}
+   ${W(d.cin,'M52 230 H310 V215 H350 M310 215 V75 H350')}${J(d.cin,310,215)}
+   ${W(d.g,'M395 135 H440 V160 H488')}${W(d.t,'M395 205 H440 V180 H488')}
+   ${W(d.s,'M410 65 H600')}${W(d.co,'M548 170 H600')}
+   ${gateShape('xor',160,40,d.p)}${gateShape('xor',340,40,d.s)}${gateShape('and',340,110,d.g)}${gateShape('and',340,180,d.t)}${gateShape('or',480,145,d.co)}
+   <text class="mono" x="186" y="69" text-anchor="middle" style="fill:var(--muted)">XOR</text><text class="mono" x="366" y="69" text-anchor="middle" style="fill:var(--muted)">XOR</text>
+   <text class="mono" x="362" y="139" text-anchor="middle" style="fill:var(--muted)">AND</text><text class="mono" x="362" y="209" text-anchor="middle" style="fill:var(--muted)">AND</text><text class="mono" x="508" y="174" text-anchor="middle" style="fill:var(--muted)">OR</text>
+   <text class="lbl" x="44" y="59" text-anchor="end">A${i} ${d.a}</text><text class="lbl" x="44" y="79" text-anchor="end">B${i} ${d.b}</text><text class="lbl" x="44" y="234" text-anchor="end">Cin ${d.cin}</text>
+   ${V(d.p,232,58,'p')}${V(d.g,400,128,'g')}${V(d.t,400,222,'t')}
+   <text class="lbl" x="606" y="69" style="font-weight:600">S ${d.s}</text><text class="lbl" x="606" y="174" style="font-weight:600">Cout ${d.co}</text>
+  </svg>`;
+}
+function sGates(){
+  return `<div id="gRip"></div><div class="readout" id="gSum" style="margin-top:6px"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-gp="6,7,0">6 + 7</button><button class="btn" data-gp="15,1,0">15 + 1 (carry ripples)</button><button class="btn" data-gp="9,12,1">9 + ~3 + 1 = 9 − 3</button><button class="btn" data-gp="0,0,0">Clear</button></div>
+  <div class="tool"><span class="sec-h" id="gFaH"></span><div id="gFa"></div></div>
+  <div class="tool"><span class="sec-h">A bus: the ALU result on 32 wires</span>${sBus()}
+   <p class="note" style="margin:0">Each line is one wire carrying one bit; lit wires carry a 1. This shows the result of your last ALU run (${LAST.op} → ${LAST.v>>>0}). Change it on the ALU level and come back.</p></div>
+  <div class="tool"><span class="sec-h">Where wires live: the metal stack (cross-section, not to scale)</span>${sStack()}</div>
+  <div class="tool"><span class="sec-h">Verilog</span>${codeBlock(FA_V)}</div>`;
+}
+function sBus(){
+  const v=LAST.v>>>0;let s='';
+  for(let i=0;i<32;i++){const bit=(v>>>(31-i))&1,y=26+i*5;s+=`<path class="w${bit?' hi':''}" d="M150 ${y} H486" style="stroke-width:${bit?2.2:0.9}"/>`;
+    if(i%8===0||i===31)s+=`<text class="mono" x="492" y="${y+3}" style="fill:var(--muted);font-size:9px">b${31-i}</text>`;}
+  return `<svg class="view" viewBox="0 0 640 200" role="img" aria-label="32-bit result bus from ALU to register file carrying ${v}">${DEFS}
+   ${B({x:30,y:20,w:120,h:164,t:'ALU',s:'result[31:0]'})}${B({x:518,y:20,w:110,h:164,t:'Register file',s:'write port'})}
+   ${s}<text class="mono" x="318" y="16" text-anchor="middle">${hx(v)} = ${v}</text>
+   <path d="M300 22 l12 -6 M308 22 l12 -6" class="deco" stroke="var(--muted)" stroke-width="1"/>
+   <text class="mono" x="318" y="198" text-anchor="middle" style="fill:var(--muted)">/32 · the slash-and-number is how schematics draw a bus</text>
+  </svg>`;
+}
+function sStack(){
+  let s='';const row=(y,h,w,gap,x0)=>{let r='';for(let x=x0;x+w<=470;x+=w+gap)r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="var(--copper)" opacity=".75"/>`;return r;};
+  s+=`<rect x="20" y="214" width="450" height="26" class="fill-paper" stroke="var(--line)"/>`;
+  for(let x=30;x<460;x+=14)s+=`<rect x="${x}" y="204" width="4" height="10" fill="var(--line)"/>`;
+  s+=row(190,6,5,7,28)+row(178,6,5,7,32)+row(166,6,5,7,28);
+  s+=row(146,9,10,20,30)+row(128,9,10,20,40)+row(110,9,10,20,30);
+  s+=row(80,16,26,30,34)+row(40,24,60,40,40);
+  [[36,92,110],[66,156,166],[104,64,80],[160,92,110],[216,156,166],[270,64,80],[324,120,128],[400,156,166]].forEach(([x,y1,y2])=>s+=`<line x1="${x+3}" y1="${y1}" x2="${x+3}" y2="${y2}" stroke="var(--line)" stroke-width="2"/>`);
+  return `<svg class="view" viewBox="0 0 640 250" role="img" aria-label="Cross-section of on-chip metal layers">
+   ${s}
+   ${lead(470,52,488,52,'Thick top metal: power, clock, long buses')}${lead(470,128,488,128,'Intermediate: buses between blocks')}
+   ${lead(470,178,488,178,'Local (M0–M2): wires inside cells')}${lead(470,226,488,226,'Silicon: the transistors')}
+   <text class="mono" x="24" y="24" style="fill:var(--muted)">vias (grey) connect one layer to the next</text>
+  </svg>`;
+}
+function initGates(){
+  function draw(){
+    $('#gRip').innerHTML=sGatesRipple();
+    $('#gFa').innerHTML=sGatesFA();
+    $('#gFaH').textContent=`Inside FA${G.sel}: five gates · click another FA above to switch`;
+    const f=faBits();let s=0;f.forEach((d,i)=>s|=d.s<<i);
+    const b4=n=>n.toString(2).padStart(4,'0');
+    $('#gSum').innerHTML=`<div class="r"><span>A</span><span>${b4(G.a)}</span><span>${G.a}</span></div><div class="r"><span>B</span><span>${b4(G.b)}</span><span>${G.b}</span></div><div class="r"><span>Cin</span><span>   ${G.cin}</span><span></span></div><div class="r res"><span>S</span><span>${b4(s)}</span><span>${s}${f[3].co?'  + carry out 1 → '+(s+16):''}</span></div>`;
+  }
+  const onK=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-bit],[data-fa]')){e.preventDefault();onG(e)}};
+  stage.addEventListener('click',onG);
+  stage.addEventListener('keydown',onK);
+  function onG(e){
+    const t=e.target.closest('[data-bit],[data-fa],[data-gp]');if(!t||!stage.contains(t))return;
+    if(t.dataset.gp){const [a,b,c]=t.dataset.gp.split(',').map(Number);G.a=a;G.b=b;G.cin=c;}
+    else if(t.dataset.fa!==undefined)G.sel=+t.dataset.fa;
+    else{const id=t.dataset.bit;if(id==='cin')G.cin^=1;else{const i=+id.slice(1);if(id[0]==='a')G.a^=1<<i;else G.b^=1<<i;G.sel=i;}}
+    const fid=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-bit],[data-fa]');
+    const key=fid?(fid.dataset.bit?'[data-bit="'+fid.dataset.bit+'"]':'[data-fa="'+fid.dataset.fa+'"]'):null;
+    draw();
+    if(key){const n=stage.querySelector(key);if(n)n.focus();}
+  }
+  draw();
+  return ()=>{stage.removeEventListener('click',onG);stage.removeEventListener('keydown',onK);};
+}
+
+/* ---------- Memory hierarchy ---------- */
+const HIER=[
+  {n:'Registers',w:'inside the core',bytes:128,lat:0.5,latT:'0 cycles (same cycle)',go:'regfile',cap:'128 B'},
+  {n:'L1 D-cache',w:'per core',bytes:32*1024,lat:5,latT:'~5 cycles · 1 ns',go:'cache',cap:'32 KiB'},
+  {n:'L2 cache',w:'per core',bytes:1<<20,lat:14,latT:'~14 cycles · 3 ns',cap:'1 MiB'},
+  {n:'L3 cache',w:'shared, on die',bytes:32*(1<<20),lat:50,latT:'~50 cycles · 10 ns',cap:'32 MiB'},
+  {n:'DRAM',w:'off chip, DIMMs',bytes:32*Math.pow(2,30),lat:400,latT:'~400 cycles · 80 ns',note:'DRAM is the next phase: Memory.',cap:'32 GiB'}
+];
+function sHier(){
+  const cx0=176,cw=210,lx0=420,lw=200,y0=54,rh=58;
+  const cX=b=>cx0+cw*(Math.log2(b)-6)/30;
+  const lX=c=>lx0+lw*Math.log10(Math.max(c,1))/3;
+  let g='';
+  [[10,'1 KiB'],[20,'1 MiB'],[30,'1 GiB']].forEach(([p,t])=>{const x=cx0+cw*(p-6)/30;g+=`<line class="ln-thin" x1="${x}" y1="${y0-6}" x2="${x}" y2="${y0+rh*5}"/><text class="mono" x="${x}" y="${y0-12}" text-anchor="middle" style="fill:var(--muted)">${t}</text>`;});
+  [[1,'1'],[10,'10'],[100,'100'],[1000,'1000']].forEach(([c,t])=>{const x=lX(c);g+=`<line class="ln-thin" x1="${x}" y1="${y0-6}" x2="${x}" y2="${y0+rh*5}"/><text class="mono" x="${x}" y="${y0-12}" text-anchor="middle" style="fill:var(--muted)">${t}</text>`;});
+  let rows='';
+  HIER.forEach((h,i)=>{
+    const y=y0+i*rh+10;
+    const kind=h.go?'hot':(h.note?'lock':'');
+    const attrs=h.go?`data-go="${h.go}" data-label="${h.n}" tabindex="0" role="link" aria-label="Zoom into ${h.n}"`:h.note?`data-note="${h.note}" data-label="${h.n}" tabindex="0"`:'';
+    rows+=`<g class="blk ${kind}" ${attrs}><rect class="b" x="12" y="${y-4}" width="150" height="${rh-12}" rx="3"/>
+      <text class="t" x="22" y="${y+14}">${h.n}</text><text class="s" x="22" y="${y+29}">${h.w}</text></g>`;
+    const cw2=Math.max(cX(h.bytes)-cx0,2);
+    rows+=`<rect x="${cx0}" y="${y+4}" width="${cw2}" height="22" rx="2" fill="var(--line)" opacity="${0.35+i*0.12}"/><text class="mono" x="${cx0+cw2+6}" y="${y+19}">${h.cap}</text>`;
+    const lw2=h.lat<1?0:Math.max(lX(h.lat)-lx0,2);
+    rows+= h.lat<1?`<path d="M${lx0} ${y+4} v22" stroke="var(--copper)" stroke-width="3"/><text class="mono" x="${lx0+8}" y="${y+19}">same cycle</text>`
+      :`<rect x="${lx0}" y="${y+4}" width="${lw2}" height="22" rx="2" fill="var(--copper)" opacity="${0.4+i*0.13}"/><text class="mono" x="${lw2>150?lx0+lw2-6:lx0+lw2+6}" y="${y+19}" text-anchor="${lw2>150?'end':'start'}" style="${lw2>150?'fill:var(--sheet);font-weight:600':''}">${h.lat}</text>`;
+  });
+  return `<svg class="view" viewBox="0 0 640 352" role="img" aria-label="Memory hierarchy: capacity and latency on log scales">${DEFS}
+   <text class="cap" x="${cx0}" y="18">Capacity · log scale</text><text class="cap" x="${lx0}" y="18">Latency in cycles at 5 GHz · log scale</text>
+   ${g}${rows}
+   <text class="mono" x="12" y="${y0+rh*5+20}" style="fill:var(--muted)">On-chip above the line · the CPU–memory complex</text>
+   <path d="M12 ${y0+rh*4+4} H628" stroke="var(--copper)" stroke-dasharray="6 4" stroke-width="1.2"/>
+  </svg>
+  <div class="tool"><span class="sec-h">If an L1 hit took one second</span>
+  <div class="readout">${HIER.slice(1).map(h=>`<div class="r"><span>${h.n.split(' ')[0]}</span><span>${String(+(h.lat/5).toFixed(1)).padStart(4,' ')} s</span><span>${h.n==='DRAM'?'over a minute: why caches exist':''}</span></div>`).join('')}</div>
+  <p class="note" style="margin:0">Figures are typical for a 2024–2026 desktop core; exact values vary by design.</p></div>`;
+}
+
+/* ---------- Cache simulator ---------- */
+const C={sets:null,clock:0,acc:0,hit:0,last:null,timer:null};
+function cacheReset(){C.sets=Array.from({length:64},()=>Array.from({length:8},()=>({v:0,tag:0,t:0})));C.clock=C.acc=C.hit=0;C.last=null;}
+function cacheAccess(addr){
+  addr>>>=0;const idx=(addr>>>6)&63,tag=addr>>>12,set=C.sets[idx];C.clock++;C.acc++;
+  let w=set.findIndex(l=>l.v&&l.tag===tag),hit=w>=0;
+  if(hit){C.hit++;}else{w=set.findIndex(l=>!l.v);if(w<0){let m=Infinity;set.forEach((l,k)=>{if(l.t<m){m=l.t;w=k}});}set[w].v=1;set[w].tag=tag;}
+  set[w].t=C.clock;C.last={addr,idx,tag,way:w,hit,off:addr&63};
+}
+function sCache(){
+  return `<div class="row">
+    <div class="field"><label for="cAddr">Address (hex)</label><input type="text" id="cAddr" value="0x0000_2040" spellcheck="false" autocomplete="off"></div>
+    <button class="btn pri" id="cGo">Access</button>
+    <span style="flex:1"></span>
+    <button class="btn" data-pat="seq">Walk an array</button><button class="btn" data-pat="stride">4 KiB stride</button><button class="btn" data-pat="rand">Random</button><button class="btn" id="cReset">Reset</button>
+  </div>
+  <div class="err" id="cErr" hidden></div>
+  <div class="tool" style="border:0;padding-top:4px;margin-top:6px">
+    <div class="scroll-x"><div class="bits" id="cBits"></div><div class="bitlab"><span>tag · 20 bits</span><span>index · 6</span><span>offset · 6</span></div></div>
+    <div class="row" style="justify-content:space-between;align-items:center"><div class="verdict" id="cVerdict"></div><div class="stats" id="cStats"></div></div>
+    <div class="scroll-x"><svg class="view" id="cGrid" viewBox="0 0 616 140" role="img" aria-label="Cache contents: 64 sets by 8 ways" style="min-width:520px"></svg></div>
+    <div class="row note" style="gap:16px"><span><svg width="12" height="10"><rect class="cell v" width="12" height="10"/></svg> valid line</span><span><svg width="12" height="10"><rect class="cell hit" width="12" height="10"/></svg> hit</span><span><svg width="12" height="10"><rect class="cell fill" width="12" height="10"/></svg> filled on miss</span><span><svg width="12" height="10"><rect class="setcol" width="12" height="10"/></svg> set being searched</span></div>
+    <span class="sec-h" id="cSetH">Set contents</span>
+    <div class="scroll-x"><table class="ways" id="cWays"></table></div>
+  </div>`;
+}
+function initCache(){
+  if(!C.sets)cacheReset();
+  function draw(){
+    const L=C.last;
+    let g='';
+    for(let w=0;w<8;w++)g+=`<text class="mono" x="28" y="${16+w*12+8}" text-anchor="end" style="fill:var(--muted);font-size:9px">w${w}</text>`;
+    if(L)g+=`<rect class="setcol" x="${32+L.idx*9-1}" y="12" width="10" height="${8*12+2}"/>`;
+    for(let s=0;s<64;s++){for(let w=0;w<8;w++){const l=C.sets[s][w];let c='cell'+(l.v?' v':'');if(L&&L.idx===s&&L.way===w)c+=L.hit?' hit':' fill';g+=`<rect class="${c}" x="${32+s*9}" y="${14+w*12}" width="8" height="10"/>`;}
+      if(s%8===0)g+=`<text class="mono" x="${32+s*9}" y="${126}" style="fill:var(--muted);font-size:9px">${s}</text>`;}
+    g+=`<text class="mono" x="616" y="126" text-anchor="end" style="fill:var(--muted);font-size:9px">set →</text>`;
+    $('#cGrid').innerHTML=g;
+    const a=L?L.addr:parseNum($('#cAddr').value)||0;
+    const bits=(a>>>0).toString(2).padStart(32,'0');
+    $('#cBits').innerHTML=[...bits].map((b,i)=>`<span class="${i<20?'t':i<26?'i':'o'}">${b}</span>`).join('');
+    const v=$('#cVerdict');
+    if(L){v.className='verdict '+(L.hit?'hit':'miss');v.textContent=(L.hit?'HIT':'MISS')+` · set ${L.idx}, way ${L.way}, tag ${hx(L.tag).replace('0x0000_','0x')}, byte ${L.off}`;}
+    else{v.className='verdict';v.textContent='Press Access, or try a pattern.';}
+    $('#cStats').innerHTML=`<span><b>accesses</b>${C.acc}</span><span><b>hits</b>${C.hit}</span><span><b>misses</b>${C.acc-C.hit}</span><span><b>hit rate</b>${C.acc?(100*C.hit/C.acc).toFixed(1)+'%':'–'}</span>`;
+    if(L){
+      const set=C.sets[L.idx];const order=[...set.keys()].filter(k=>set[k].v).sort((x,y)=>set[y].t-set[x].t);
+      $('#cSetH').textContent=`Set ${L.idx}: the only place this address can live`;
+      $('#cWays').innerHTML='<tr><th>way</th><th>valid</th><th>tag</th><th>holds bytes</th><th>LRU rank</th></tr>'+set.map((l,k)=>`<tr class="${k===L.way?'hl':''}"><td>${k}</td><td>${l.v}</td><td>${l.v?hx(l.tag).replace('0x0000_','0x'):'–'}</td><td>${l.v?hx(((l.tag<<12)|(L.idx<<6))>>>0)+' + 0…63':'–'}</td><td>${l.v?(order.indexOf(k)===0?'most recent':order.indexOf(k)===order.length-1&&order.length===8?'next to evict':order.indexOf(k)+1):'–'}</td></tr>`).join('');
+    }else{$('#cSetH').textContent='Set contents';$('#cWays').innerHTML='<tr><td class="note">Access an address to see its set.</td></tr>';}
+  }
+  function stop(){if(C.timer){clearInterval(C.timer);C.timer=null;}}
+  function runSeq(addrs){
+    stop();
+    if(RM){addrs.forEach(cacheAccess);$('#cAddr').value=hx(addrs[addrs.length-1]);draw();return;}
+    let k=0;C.timer=setInterval(()=>{if(!document.body.contains($('#cGrid'))){stop();return;}cacheAccess(addrs[k]);$('#cAddr').value=hx(addrs[k]);draw();if(++k>=addrs.length)stop();},addrs.length>40?45:110);
+  }
+  $('#cGo').onclick=()=>{stop();const a=parseNum($('#cAddr').value);const e=$('#cErr');if(a===null){e.hidden=false;e.textContent='Enter a 32-bit hex address like 0x0000_2040.';return;}e.hidden=true;cacheAccess(a);$('#cAddr').value=hx(a);draw();};
+  $('#cAddr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cGo').click();});
+  $('#cReset').onclick=()=>{stop();cacheReset();draw();};
+  stage.querySelectorAll('[data-pat]').forEach(b=>b.onclick=()=>{
+    const p=b.dataset.pat;let a=[];
+    if(p==='seq')for(let i=0;i<64;i++)a.push(0x2000+i*4);
+    if(p==='stride')for(let r=0;r<2;r++)for(let i=0;i<12;i++)a.push(0x10000+i*0x1000);
+    if(p==='rand')for(let i=0;i<40;i++)a.push((Math.random()*0x10000|0)&~3);
+    runSeq(a);
+  });
+  draw();
+  return stop;
+}
+
+
+/* ================= GLOSSARY ================= */
+const GL=[
+ {t:'PC',e:'program counter',d:'the register holding the address of the next instruction',only:['core','alu','regfile']},
+ {t:'PC',e:'personal computer'},
+ {t:'CPU',e:'central processing unit',d:'the processor that runs programs'},
+ {t:'GPU',e:'graphics processing unit',d:'a processor with thousands of simple cores for parallel work'},
+ {t:'DRAM',e:'dynamic random-access memory',d:'main memory; each bit is a tiny capacitor that must be refreshed'},
+ {t:'SRAM',e:'static random-access memory',d:'fast memory built from 6-transistor cells, used for caches'},
+ {t:'RAM',e:'random-access memory',d:'memory where any address can be read in the same time'},
+ {t:'SSD',e:'solid-state drive',d:'storage built from flash memory chips'},
+ {t:'NVMe',e:'Non-Volatile Memory Express',d:'the protocol SSDs use to talk over PCIe'},
+ {t:'PSU',e:'power supply unit'},
+ {t:'AC',e:'alternating current'},{t:'DC',e:'direct current'},
+ {t:'AI',e:'artificial intelligence'},
+ {t:'ATX',e:'Advanced Technology eXtended',d:'the standard for motherboard and case sizes'},
+ {t:'EPS',e:'Entry-level Power Supply specification',d:'the 8-pin 12 V connector that feeds the CPU'},
+ {t:'PCB',e:'printed circuit board'},
+ {t:'PCIe',e:'Peripheral Component Interconnect Express',d:'the serial link to GPUs, SSDs and other devices; "x16" means 16 lanes'},
+ {t:'DIMM',e:'dual in-line memory module',d:'a RAM stick'},
+ {t:'DDR5',e:'Double Data Rate SDRAM, 5th generation',d:'transfers data on both edges of the clock'},
+ {t:'DDR',e:'Double Data Rate',d:'memory that transfers data on both edges of the clock'},
+ {t:'SDRAM',e:'synchronous DRAM'},
+ {t:'VRM',e:'voltage regulator module',d:'converts the 12 V supply to the ~1 V the CPU runs on'},
+ {t:'LGA',e:'land grid array',d:'flat pads on the CPU press onto spring contacts in the socket'},
+ {t:'SATA',e:'Serial AT Attachment',d:'an older interface for hard drives and SSDs'},
+ {t:'M.2',e:'a card format for SSDs',d:'a size and connector standard, not an abbreviation'},
+ {t:'USB',e:'Universal Serial Bus'},
+ {t:'I/O',e:'input/output',d:'everything that moves data in or out of the chip'},
+ {t:'SVID',e:'Serial Voltage Identification',d:'Intel\'s bus for the CPU to request a voltage'},
+ {t:'SVI3',e:'Serial VID Interface 3',d:'AMD\'s bus for the CPU to request a voltage'},
+ {t:'IHS',e:'integrated heat spreader',d:'the metal lid on top of the CPU'},
+ {t:'TIM1',e:'thermal interface material 1',d:'between the die and the heat spreader'},
+ {t:'TIM2',e:'thermal interface material 2',d:'between the heat spreader and the cooler (thermal paste)'},
+ {t:'C4',e:'controlled collapse chip connection',d:'the solder bumps that attach a flip-chip die'},
+ {t:'PHY',e:'physical layer',d:'analog circuits that drive and receive signals on the wires'},
+ {t:'L1',e:'level 1 cache',d:'smallest and fastest, inside the core'},
+ {t:'L2',e:'level 2 cache',d:'larger, private to one core'},
+ {t:'L3',e:'level 3 cache',d:'largest, shared by all cores'},
+ {t:'ROB',e:'reorder buffer',d:'tracks instructions in program order so they finish in order'},
+ {t:'µop',e:'micro-operation',d:'a simple internal step an instruction is broken into'},
+ {t:'ALU',e:'arithmetic logic unit',d:'the circuit that adds, compares and does bitwise logic'},
+ {t:'AGU',e:'address generation unit'},
+ {t:'FP',e:'floating point',d:'numbers with a fractional part, like 3.14'},
+ {t:'MUX',e:'multiplexer',d:'a selector that passes one of several inputs to its output'},
+ {t:'RISC-V',e:'fifth-generation Reduced Instruction Set Computer',d:'an open, royalty-free instruction set'},
+ {t:'RV32I',e:'RISC-V 32-bit base Integer instruction set'},
+ {t:'WAR',e:'write-after-read hazard'},{t:'WAW',e:'write-after-write hazard'},
+ {t:'ADD',e:'add',inl:0},{t:'SUB',e:'subtract',inl:0},
+ {t:'rd',e:'destination register',d:'where the result is written'},{t:'rs1',e:'source register 1'},{t:'rs2',e:'source register 2'},
+ {t:'funct3',e:'3-bit function field',d:'selects the operation within an opcode'},{t:'funct7',e:'7-bit function field',d:'distinguishes ADD from SUB and SRL from SRA'},
+ {t:'sp',e:'stack pointer'},{t:'ra',e:'return address'},
+ {t:'SLL',e:'shift left logical'},{t:'SRL',e:'shift right logical',d:'fills with zeros'},{t:'SRA',e:'shift right arithmetic',d:'fills with copies of the sign bit'},
+ {t:'SLTU',e:'set if less than, unsigned'},{t:'SLT',e:'set if less than (signed)'},
+ {t:'XOR',e:'exclusive OR',d:'1 when exactly one input is 1'},
+ {t:'NAND',e:'NOT-AND',d:'0 only when both inputs are 1'},
+ {t:'CMOS',e:'complementary metal-oxide-semiconductor',d:'the transistor technology used for nearly all logic chips'},
+ {t:'RC',e:'resistance × capacitance',d:'sets how fast a wire can change voltage'},
+ {t:'LRU',e:'least recently used',d:'evict the line unused for the longest time'},
+ {t:'PLRU',e:'pseudo least recently used',d:'a cheap approximation of LRU'},
+ {t:'MSHR',e:'miss status holding register',d:'tracks a cache miss while it is being serviced'},
+ {t:'MESI',e:'Modified, Exclusive, Shared, Invalid',d:'the states a cache line can be in for coherence'},
+ {t:'TLB',e:'translation lookaside buffer',d:'a cache of virtual-to-physical address translations'},
+ {t:'AMAT',e:'average memory access time'},
+ {t:'tRCD',e:'row-to-column delay',d:'DRAM timing: open a row, then wait before reading'},
+ {t:'tCL',e:'CAS latency',d:'DRAM timing: read command to first data'},
+ {t:'tRP',e:'row precharge time',d:'DRAM timing: close a row before opening another'},
+ {t:'IOMMU',e:'input–output memory management unit',d:'translates and polices addresses that devices use for DMA'},
+ {t:'DMA',e:'direct memory access',d:'a device moves data to or from memory without the CPU copying it'},
+ {t:'KiB',e:'kibibyte = 1,024 bytes',inl:0},{t:'MiB',e:'mebibyte = 1,048,576 bytes',inl:0},{t:'GiB',e:'gibibyte ≈ 1.07 billion bytes',inl:0},
+ {t:'GHz',e:'gigahertz = a billion cycles per second',inl:0},
+ {t:'ns',e:'nanosecond = a billionth of a second',inl:0},{t:'ps',e:'picosecond = a trillionth of a second',inl:0},
+ {t:'µm',e:'micrometre = a millionth of a metre',inl:0},{t:'nm',e:'nanometre = a billionth of a metre',inl:0}
+];
+const GL_TERMS=[...new Set(GL.map(g=>g.t))].sort((a,b)=>b.length-a.length);
+const GL_RE=new RegExp('(?<![A-Za-z0-9_.\\-])('+GL_TERMS.map(t=>t.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|')+')(s?)(?![A-Za-z0-9_])','g');
+function gl(term,lv){return GL.find(g=>g.t===term&&g.only&&g.only.includes(lv))||GL.find(g=>g.t===term&&!g.only);}
+function termsIn(text,lv){const out=[];let m;GL_RE.lastIndex=0;while((m=GL_RE.exec(text))){const g=gl(m[1],lv);if(g&&!out.includes(g))out.push(g);}return out;}
+function annotate(root,lv,inline){
+  if(!root)return;
+  const full=root.textContent.toLowerCase();const seen=new Set();
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('code,abbr,.exp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const t=n.nodeValue;GL_RE.lastIndex=0;if(!GL_RE.test(t))return;GL_RE.lastIndex=0;
+    let html='',last=0,m;
+    while((m=GL_RE.exec(t))){
+      const g=gl(m[1],lv);if(!g)continue;
+      html+=esc(t.slice(last,m.index));
+      let add=`<abbr title="${esc(g.e+(g.d?': '+g.d:''))}">${esc(m[0])}</abbr>`;
+      const ex=m[2]&&!/[,=]/.test(g.e)?g.e+'s':g.e;
+      const after=t.slice(m.index+m[0].length);
+      if(inline&&g.inl!==0&&!seen.has(g.t)&&!/^\s*\(/.test(after)&&!full.includes(g.e.toLowerCase()))add+=`<span class="exp"> (${esc(ex)})</span>`;
+      seen.add(g.t);html+=add;last=m.index+m[0].length;
+    }
+    html+=esc(t.slice(last));
+    const span=document.createElement('span');span.innerHTML=html;n.replaceWith(...span.childNodes);
+  });
+}
+
+/* ================= LEVEL DEFINITIONS ================= */
+const LEVELS={
+ tower:{name:'Desktop tower',parent:null,scale:'≈ 45 cm tall · mid-tower ATX case',stage:sTower,
+  tiers:{
+   intro:`<p>This is a desktop PC with its side panel removed. Every part does one of three jobs: <strong>compute</strong> (the CPU and graphics card), <strong>remember</strong> (memory and storage), or <strong>support</strong> (power, cooling and the case).</p><p>It follows an idea from the 1940s called the von Neumann model: a processor fetches instructions and data from memory, works on them, and writes the results back.</p><ul><li><strong>CPU</strong> runs the program, billions of instructions per second.</li><li><strong>DRAM</strong> holds the running program and its data. It forgets everything when power is off.</li><li><strong>SSD</strong> keeps files when power is off, but is about 1,000× slower than DRAM.</li><li><strong>GPU</strong> runs thousands of simple calculations in parallel, mainly for graphics and AI.</li><li><strong>PSU</strong> turns wall AC into 12 V, 5 V and 3.3 V DC.</li></ul><p>The motherboard connects all of these. Click it to go inside.</p>`,
+   eng:`<p>Power and bandwidth set the layout. The CPU draws 65–250 W from a VRM next to the socket, fed by the PSU's 12 V EPS connector. The CPU connects directly to DRAM (two DDR5 channels), to the GPU (PCIe x16) and to the first NVMe drive (PCIe x4). Other I/O hangs off the chipset, which shares one narrower link to the CPU.</p><p>Airflow runs front to back and bottom to top, so the CPU cooler and GPU sit in the main air path.</p>`},
+  specs:[['Form factor','ATX mid-tower'],['Typical CPU power','65–250 W'],['PSU rating','650–1000 W'],['Main rails','12 V, 5 V, 3.3 V']],
+  inside:[{go:'motherboard',t:'Motherboard'},{s:'Memory (DIMMs)',p:'Phase 2'},{s:'Graphics card',p:'later'},{s:'Storage',p:'later'},{s:'Power supply',p:'later'}]},
+
+ motherboard:{name:'Motherboard',parent:'tower',scale:'305 × 244 mm · ATX standard',stage:sBoard,
+  tiers:{
+   intro:`<p>The motherboard is a printed circuit board: 6–10 layers of copper separated by fibreglass. Thin copper lines called <strong>traces</strong> carry signals between parts, and tiny plated holes called <strong>vias</strong> let signals hop between layers.</p><ul><li><strong>CPU socket</strong>: holds the processor.</li><li><strong>DIMM slots</strong>: memory sticks, wired straight to the CPU's memory controller.</li><li><strong>PCIe x16</strong>: the graphics card's slot, 16 lanes direct to the CPU.</li><li><strong>VRM</strong>: converts 12 V down to about 1 V for the CPU.</li><li><strong>Chipset</strong>: adds extra USB, SATA and PCIe ports.</li></ul><p>At GHz speeds a trace behaves like a transmission line, so fast signals run as carefully routed pairs. Click the CPU socket to continue.</p>`,
+   eng:`<p>The VRM is a multiphase buck converter: 8–20 interleaved phases switching at a few hundred kHz, together delivering 150–300 A at about 1.0–1.4 V. The CPU requests its voltage over a serial bus (SVID on Intel, SVI3 on AMD) and changes it continuously with load.</p><p>DDR5 routes are length-matched to fractions of a millimetre. Each DIMM has two independent 32-bit subchannels. In an LGA socket the spring contacts belong to the board and the CPU has flat pads, which moves the fragile pins off the expensive part.</p>`},
+  specs:[['PCB layers','6–10'],['Socket contacts','≈ 1,700 (LGA)'],['Memory channels','2 × DDR5'],['CPU PCIe lanes','≈ 20–28']],
+  inside:[{go:'package',t:'CPU socket and package'},{s:'DIMM slots',p:'Phase 2'},{s:'PCIe and chipset',p:'Phase 3'},{s:'VRM',p:'later'}]},
+
+ package:{name:'CPU package',parent:'motherboard',scale:'≈ 40 × 40 mm package · die ≈ 12 × 12 mm',stage:sPackage,
+  tiers:{
+   intro:`<p>The "CPU" you buy is a <strong>package</strong>: a small piece of silicon (the <strong>die</strong>) on a miniature circuit board (the <strong>substrate</strong>), under a metal lid that spreads heat. The die does all the computing. Everything else delivers power and signals to it and carries heat away.</p><p>The die needs thousands of connections, so it is flipped face-down ("flip chip") and soldered to the substrate with tiny bumps. The substrate fans those out to about 1,700 larger pads underneath, which press onto spring contacts in the socket.</p><p>More than half of those contacts carry power and ground: a CPU pulling 150 A at 1.2 V needs hundreds of parallel paths. Click the die to continue.</p>`,
+   eng:`<p>Die bump pitch is roughly 100–150 µm and socket land pitch roughly 0.8–1 mm, so the substrate is a pitch converter built in fine-line build-up laminate. Decoupling capacitors on the substrate (and on the land side, under the die) supply fast current steps that the VRM cannot follow.</p><p>Thermal path: die → TIM1 (indium solder or paste) → IHS → TIM2 → cooler. Many current CPUs are chiplet designs, with compute dies and an I/O die on one substrate joined by short die-to-die links. This atlas uses one monolithic die to keep the picture clear.</p>`},
+  specs:[['Package','≈ 40 × 40 mm'],['Die area','≈ 150 mm²'],['Bump pitch','≈ 100–150 µm'],['Transistors','≈ 10–20 billion']],
+  inside:[{go:'die',t:'Silicon die'}]},
+
+ die:{name:'Die floorplan',parent:'package',scale:'≈ 150 mm² of silicon · billions of transistors',stage:sDie,
+  tiers:{
+   intro:`<p>This is a map of the silicon chip, showing which area does what.</p><ul><li><strong>8 cores</strong>: each is a complete processor that can run its own program.</li><li><strong>Shared L3 cache</strong>: fast memory on the chip, shared by all cores.</li><li><strong>Memory controller</strong>: turns requests into commands for the RAM sticks.</li><li><strong>I/O</strong>: PCIe links to the graphics card, SSD and chipset.</li></ul><p>Because the cores share the L3, data one core loaded can be found by another without going to DRAM. A <strong>ring interconnect</strong> (the copper loop) links cores, L3 slices, the memory controller and I/O; requests move one stop per clock.</p><p>Click a core to see inside it, or the L3 to see how on-chip memory is organised.</p>`,
+   eng:`<p>The L3 is split into slices. A hash of the physical address picks the slice, which spreads traffic evenly around the ring. Coherence across the cores' private L1/L2 caches is tracked by snoop filters or a directory beside the L3.</p><p>Each core usually has its own clock and voltage domain; the ring and L3 (the "uncore") run on another. The DDR and PCIe PHYs sit on the die edge because they need many bumps and isolation from digital noise. Larger designs replace the ring with a 2D mesh.</p><p><strong>DMA (not drawn yet).</strong> The CPU does not copy every byte that moves between devices and memory. NVMe SSDs, network cards and the GPU contain their own DMA engines and write to or read from DRAM directly over PCIe (bus mastering). The I/O block's IOMMU translates and restricts the addresses they use, and their writes are kept coherent with the caches. Some server CPUs add on-die copy engines, such as Intel's Data Streaming Accelerator. DMA will appear with the interconnect and I/O phase.</p>`},
+  specs:[['Cores','8'],['L3','32 MiB, 8 slices'],['Interconnect','bidirectional ring'],['Clock','up to ≈ 5 GHz'],['One cycle','≈ 0.2 ns']],
+  inside:[{go:'core',t:'Core'},{go:'hierarchy',t:'Memory hierarchy (L3, memory controller)'},{s:'Ring, I/O and DMA',p:'Phase 3'}]},
+
+ core:{name:'One core',parent:'die',scale:'≈ 4 mm² including L2',stage:sCore,init:initCore,
+  tiers:{
+   intro:`<p>A core is one complete processor. It repeats four steps: <strong>fetch</strong> the next instruction, <strong>decode</strong> what it means, <strong>execute</strong> it, and <strong>write back</strong> the answer.</p><p>Like an assembly line, each stage works on a different instruction at the same time, so one instruction can finish every cycle. Modern cores go further: they decode several instructions per cycle and run them <strong>out of order</strong>, as soon as their inputs are ready. The reorder buffer then retires them in the original order, so the program still behaves exactly as written.</p><p>Press <strong>Next</strong> under the diagram to follow one instruction through the core. Click an ALU to see where the arithmetic happens.</p>`,
+   eng:`<p>The branch predictor steers fetch many instructions ahead of execution. Rename maps the 32 architectural registers onto a physical register file of 200+ entries, removing false WAR and WAW dependences. µops wait in the scheduler until the tags of their sources are broadcast as ready, then issue to a port.</p><p>Results bypass directly to dependent µops in the next cycle. The ROB (hundreds of entries) enforces precise exceptions: on a mispredicted branch everything younger is flushed and fetch restarts from the correct path.</p>`},
+  specs:[['Decode width','4–8 / cycle'],['Integer ALUs','4'],['ROB','≈ 300–500 entries'],['L1 I / L1 D','32 KiB / 32 KiB'],['L2','1 MiB private']],
+  inside:[{go:'alu',t:'ALU'},{go:'regfile',t:'Register file'},{go:'cache',t:'L1 data cache'},{go:'hierarchy',t:'L2 and beyond'},{s:'FP / vector, mul/div',p:'later'}]},
+
+ regfile:{name:'Register file',parent:'core',scale:'32 registers × 32 bits = 128 bytes',stage:sRegfile,
+  tiers:{
+   intro:`<p>Registers are the fastest storage in the computer: 32 slots inside the core, each holding one 32-bit number. Almost every instruction reads its inputs from registers and writes its answer to one. <code>add x5, x6, x7</code> reads x6 and x7 and writes x5.</p><p><strong>x0 always reads as zero</strong>, which simplifies many instructions: <code>mv a0, a1</code> is really <code>addi a0, a1, 0</code>. The calling convention gives the others jobs: <code>sp</code> is the stack pointer, <code>ra</code> the return address, <code>a0–a7</code> pass arguments, <code>t</code> registers are temporaries, and <code>s</code> registers must be preserved across calls.</p><p>Two read ports and one write port let an instruction read rs1 and rs2 and write rd in the same cycle.</p>`,
+   eng:`<p>In an out-of-order core these 32 names are only a mapping onto a much larger physical register file. With 6–8 µops issuing per cycle it needs a dozen or more read ports and around 6 write ports. Each port adds a wordline and bitline to every cell, so area grows roughly with the square of the port count. Designs answer this with banking, replication and the bypass network.</p><p>The Verilog below is the simple in-order version: reads are combinational, writes happen on the clock edge, and x0 is never stored.</p>`},
+  specs:[['Registers','32 (x0 = 0)'],['Width','32 bits'],['Read ports','2'],['Write ports','1'],['Read latency','same cycle']],
+  inside:[{go:'alu',t:'ALU (where operands go)'}]},
+
+ alu:{name:'ALU',parent:'core',scale:'a few thousand gates · one result per 0.2 ns cycle',stage:sAlu,init:initAlu,
+  tiers:{
+   intro:`<p>The ALU (arithmetic logic unit) is the calculator inside the core. It takes two 32-bit numbers, A and B, plus a code that says which operation to do: add, subtract, AND, OR, XOR, shift or compare.</p><p>Every operation is computed in parallel by its own circuit, and a <strong>multiplexer</strong> (a hardware selector switch) picks which result comes out. The selector, <code>alu_op</code>, is 4 bits copied straight out of the instruction: funct3 and bit 5 of funct7. That is why ADD and SUB differ only in funct7.</p><p>Subtraction reuses the adder, because in two's complement <code>a − b = a + ~b + 1</code>. Set-less-than also uses it: compute a − b and look at the sign.</p><p>Change the inputs below and watch the active block, the machine code and the Verilog line update. Click the adder to see it built from gates.</p>`,
+   eng:`<p>The behavioral version lets synthesis infer separate add, subtract and compare logic. The <em>shared adder</em> tab makes sharing explicit: one 33-bit adder, with signed and unsigned less-than taken from the sum's sign and carry-out.</p><p>The critical path is the 32-bit carry chain plus the result mux and bypass, all inside one cycle of about 200 ps at 5 GHz. Real adders use parallel-prefix carry networks, so the carry depth is log₂32 = 5 levels instead of 32. The shifter is a 5-stage logarithmic barrel shifter. I-type instructions (<code>addi</code>, <code>slli</code>…) use the same ALU with B = the sign-extended immediate.</p>`},
+  specs:[['Width','32 bits'],['Operations','10 (RV32I)'],['alu_op','{funct7[5], funct3}'],['Latency','1 cycle'],['Flags','zero (for branches)']],
+  inside:[{go:'gates',t:'Adder at gate level'}]},
+
+ gates:{name:'Gates and wires',parent:'alu',scale:'5 gates per bit · ≈ 28 transistors per full adder',stage:sGates,init:initGates,
+  tiers:{
+   intro:`<p>Everything in the ALU is built from <strong>logic gates</strong>, tiny circuits that output 0 or 1 depending on their inputs, joined by <strong>wires</strong>.</p><p>A <strong>full adder</strong> adds three bits (A, B and a carry in) and produces a sum and a carry out: <code>S = A ⊕ B ⊕ Cin</code> and <code>Cout = A·B + Cin·(A ⊕ B)</code>. <code>g = A·B</code> is <strong>generate</strong>: this bit makes a carry on its own. <code>p = A ⊕ B</code> is <strong>propagate</strong>: it passes an incoming carry along.</p><p>In a ripple-carry adder each stage waits for the carry before it, so a 32-bit add takes about 64 gate delays. Try 15 + 1 to watch a carry travel the whole chain.</p><p>One wire carries one bit. A <strong>bus</strong> is a group of wires that moves a whole number at once: the ALU's 32-bit result travels on 32 parallel wires. Buses connect the register file to the ALU, the ALU back to the registers, the core to its caches, and so on outward to the ring and the memory channels. Scroll down to see one.</p>`,
+   eng:`<p>In CMOS, a 2-input NAND is 4 transistors and the classic mirror full adder is 28. Fast adders compute group generate and propagate with a prefix operator: <code>(G,P)ᵢ ∘ (G,P)ⱼ = (Gᵢ + Pᵢ·Gⱼ, Pᵢ·Pⱼ)</code>.</p><p>Kogge-Stone finds all 32 carries in log₂32 = 5 levels with fan-out 2, at the cost of heavy wiring. Brent-Kung uses far fewer cells but needs 2·log₂N − 1 levels. Han-Carlson sits between them. At this level designers also size each gate's transistors to trade speed on the critical path against power everywhere else.</p><p>The "9 + ~3 + 1" preset shows subtraction: B = 1100 is ~0011, and Cin = 1 adds the final one.</p><p><strong>Wires.</strong> Gates are joined by copper wires in a stack of 15 or more metal layers above the transistors. The lowest layers are thin and tightly packed for connections inside and between neighbouring cells. Upper layers are wider and thicker for long routes, the clock network and power.</p><p>A wire's delay is set by its resistance times its capacitance, and both grow with length, so an unbuffered wire's delay grows with the <em>square</em> of its length. Long wires get repeaters (buffers) inserted along them to make delay roughly linear. At current process nodes, crossing a millimetre of thin wire can take longer than several gates, which is why floorplanning matters and why the bypass and result buses are often on the critical path.</p><p><strong>Buses.</strong> Inside a modern chip, buses are point-to-point bundles driven through multiplexers. Shared tri-state buses, common in older textbooks, are avoided because they are slow and hard to verify. Off-chip buses behave differently: DDR is a wide parallel bus with matched traces and termination, while PCIe uses serial differential lanes with the clock embedded in the data.</p>`},
+  specs:[['Gates per full adder','5'],['Metal layers','≈ 15+'],['Result bus','32 wires'],['Transistors (mirror FA)','28'],['Ripple delay, 32-bit','≈ 64 gate delays'],['Kogge-Stone, 32-bit','5 prefix levels']],
+  inside:[{s:'Transistor-level CMOS',p:'later'},{s:'Off-chip buses: DDR, PCIe',p:'Phases 2–3'}]},
+
+ hierarchy:{name:'Memory hierarchy',parent:'die',scale:'registers to DRAM · 128 B to 32 GiB',stage:sHier,
+  tiers:{
+   intro:`<p>A CPU is far faster than main memory. To avoid waiting, it keeps copies of recently used data in small, fast on-chip memories called <strong>caches</strong>. The closer to the core, the smaller and faster: registers and L1 are inside the core, L2 belongs to one core, L3 is shared by all cores, and DRAM is on the separate memory sticks.</p><p>Caches work because programs have <strong>locality</strong>. They reuse data they used recently (temporal locality) and use data next to what they just used (spatial locality).</p><p>Data moves between levels in 64-byte <strong>lines</strong>. A load checks L1 first; on a miss it asks L2, then L3, then the memory controller fetches the line from DRAM. Because L1 hit rates are often 95% or more, the average stays close to L1's speed: <code>AMAT = hit time + miss rate × miss penalty</code>.</p><p>Click L1 to see a cache at work.</p>`,
+   eng:`<p>L1 is tuned for latency. It is virtually indexed and physically tagged, which works when size ÷ ways ≤ page size: 32 KiB ÷ 8 = 4 KiB, so the index bits sit inside the page offset and the TLB lookup runs in parallel.</p><p>L2 and L3 are tuned for hit rate and bandwidth. L3 may be inclusive, exclusive or non-inclusive of L2. Hardware prefetchers detect streams and strides and fetch lines before they are needed. The memory controller reorders DRAM requests to maximise row-buffer hits within timing limits such as tRCD, tCL and tRP.</p>`},
+  specs:[['Line size','64 B'],['L1 D','32 KiB · 8-way'],['L2','1 MiB · private'],['L3','32 MiB · shared'],['DRAM','≈ 80 ns']],
+  inside:[{go:'regfile',t:'Registers'},{go:'cache',t:'L1 data cache'},{s:'DRAM and the memory bus',p:'Phase 2'}]},
+
+ cache:{name:'L1 data cache',parent:'core',scale:'32 KiB = 512 lines × 64 B · 262,144 bits of SRAM',stage:sCache,init:initCache,
+  tiers:{
+   intro:`<p>A cache is a small table that keeps copies of pieces of memory. When the core asks for an address, the cache either has it already (a <strong>hit</strong>, fast) or must fetch it from the next level (a <strong>miss</strong>, slow).</p><p>This cache holds 32 KiB as 64 <strong>sets</strong> × 8 <strong>ways</strong> × 64-byte lines. Each address splits into three fields:</p><ul><li><strong>offset</strong> (6 bits): which byte inside the line.</li><li><strong>index</strong> (6 bits): which set to look in.</li><li><strong>tag</strong> (20 bits): which line of memory this is.</li></ul><p>The cache searches only one set and compares the tag with all 8 ways at once. When a set is full, the <strong>least recently used</strong> line is evicted.</p><p>Press <strong>Walk an array</strong>: the first access to each line misses and the next 15 hit. Then press <strong>4 KiB stride</strong>: every address lands in the same set, 12 lines fight over 8 ways, and every access misses. That is a <strong>conflict miss</strong>.</p>`,
+   eng:`<p>Each way stores a tag, a valid bit, a dirty bit (write-back) and a coherence state such as MESI. Tag and data arrays are read in parallel, and the matching way drives the output mux; way prediction can save power by reading one data way.</p><p>Real L1s use pseudo-LRU (tree-PLRU uses 7 bits per 8-way set) rather than true LRU. A miss allocates an MSHR, so the core keeps running other loads while the line is in flight (a non-blocking cache). Load-to-use latency is typically 4–5 cycles, including address generation and the TLB lookup.</p><p>This simulator models true LRU, read-only accesses and physical addresses.</p>`},
+  specs:[['Capacity','32 KiB'],['Organisation','64 sets × 8 ways'],['Line','64 B'],['Address split','20 / 6 / 6'],['Replacement','LRU (simulated)']],
+  inside:[{go:'hierarchy',t:'Back to the full hierarchy'}]}
+};
+const TIERS=[['intro','Intro'],['eng','Advanced']];
+const TIER_HINT={intro:'For students new to the subject: what each part does and how it works.',eng:'Design-level detail and trade-offs for engineers.'};
+let tier=store.get('atlas-tier');if(!TIERS.some(t=>t[0]===tier))tier='intro';
+let cleanup=null,cur=null,lastClick=null;
+
+function chain(id){const c=[];while(id){c.unshift(id);id=LEVELS[id].parent;}return c;}
+function renderPanel(id){
+  const L=LEVELS[id], depth=chain(id).length;
+  panel.innerHTML=`<div class="kicker">Level ${depth}</div><h2>${L.name}</h2>
+   <div class="tiers" role="group" aria-label="Detail level">${TIERS.map(([k,n])=>`<button data-tier="${k}" aria-pressed="${k===tier}">${n}</button>`).join('')}</div>
+   <p class="tier-hint">${TIER_HINT[tier]}</p>
+   <div class="prose">${L.tiers[tier]}</div>
+   <dl class="specs">${L.specs.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+   <div class="inside"><h3>Go deeper</h3><ul>${L.inside.map(c=>c.go?`<li><button data-go="${c.go}">${c.t}<span aria-hidden="true">→</span></button></li>`:`<li class="soon">${c.s}<i>${c.p}</i></li>`).join('')}</ul></div>
+   <div class="gloss" id="gloss"></div>
+   ${L.parent?`<button class="up" data-go="${L.parent}">↑ Back up to ${LEVELS[L.parent].name}</button>`:''}`;
+  annotate(panel.querySelector('.prose'),id,true);
+  annotate(panel.querySelector('.specs'),id,false);
+  const labels=[...stage.querySelectorAll('[data-label],[data-note]')].map(e=>(e.dataset.label||'')+' '+(e.dataset.note||'')).join(' ');
+  const tw=document.createTreeWalker(stage,NodeFilter.SHOW_TEXT);const parts=[];while(tw.nextNode())parts.push(tw.currentNode.nodeValue);
+  const terms=termsIn(parts.join(' ')+' '+labels+' '+L.tiers.intro+' '+L.tiers.eng+' '+L.specs.flat().join(' '),id)
+    .sort((a,b)=>a.t.localeCompare(b.t,'en',{sensitivity:'base'}));
+  if(terms.length)$('#gloss').innerHTML=`<h3 class="sec-h">Abbreviations on this level</h3><dl>${terms.map(g=>`<dt>${esc(g.t)}</dt><dd>${esc(g.e)}${g.d?`<span>. ${esc(g.d)}.</span>`:''}</dd>`).join('')}</dl>`;
+  panel.querySelectorAll('[data-tier]').forEach(b=>b.onclick=()=>{tier=b.dataset.tier;store.set('atlas-tier',tier);renderPanel(id);});
+  panel.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function renderCrumbs(id){
+  const c=chain(id);
+  crumbs.innerHTML=c.map((k,i)=>i===c.length-1?`<span class="cur" aria-current="page">${LEVELS[k].name}</span>`:`<button data-go="${k}">${LEVELS[k].name}</button><span class="sep" aria-hidden="true">›</span>`).join('');
+  crumbs.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function show(id){
+  if(!LEVELS[id])id='tower';
+  const prev=cur;cur=id;
+  if(cleanup){try{cleanup()}catch(e){} cleanup=null;}
+  const L=LEVELS[id];
+  stage.innerHTML=`<div class="stage-head"><span class="lv">Level ${chain(id).length} · ${L.name}</span><span class="scale">${L.scale}</span></div><div id="stageBody">${L.stage()}</div>`;
+  const body=$('#stageBody');
+  const deeper=prev&&chain(id).includes(prev)&&prev!==id;
+  if(prev&&prev!==id){
+    body.style.transformOrigin=deeper&&lastClick?`${lastClick.x}px ${lastClick.y}px`:'50% 40%';
+    body.classList.add(deeper?'anim-in':'anim-out');
+  }
+  lastClick=null;
+  if(L.init)cleanup=L.init()||null;
+  renderPanel(id);renderCrumbs(id);
+  document.title='Desktop Computer Atlas';
+}
+function go(id){
+  if(!LEVELS[id])return;
+  if(location.hash.slice(1)===id){show(id);return;}
+  location.hash=id;
+}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* stage interactions: delegated */
+stage.addEventListener('click',e=>{
+  const h=e.target.closest('.view [data-go]');
+  if(h){const r=stage.getBoundingClientRect();lastClick={x:e.clientX-r.left,y:e.clientY-r.top-40};hideTip();go(h.dataset.go);return;}
+  const n=e.target.closest('.view [data-note]');
+  if(n)toast(`${n.dataset.label}: ${n.dataset.note}`);
+});
+stage.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const h=e.target.closest('.view [data-go]');if(h){e.preventDefault();go(h.dataset.go);return;}
+  const n=e.target.closest('.view [data-note]');if(n){e.preventDefault();toast(`${n.dataset.label}: ${n.dataset.note}`);}
+});
+function showTip(el,x,y){
+  const wrap=stage.parentElement.getBoundingClientRect();
+  const ex=termsIn(el.dataset.label,cur).filter(g=>g.inl!==0).map(g=>`${esc(g.t)} = ${esc(g.e)}`).join('<br>');
+  tip.innerHTML=`<b>${esc(el.dataset.label)}</b>${ex?`<br><span style="opacity:.8">${ex}</span>`:''}<br>`+(el.dataset.go?'Click to zoom in':esc(el.dataset.note));
+  tip.classList.add('show');
+  const tw=tip.offsetWidth;let lx=x-wrap.left+14;if(lx+tw>wrap.width-8)lx=x-wrap.left-tw-14;
+  tip.style.left=Math.max(4,lx)+'px';tip.style.top=(y-wrap.top+14)+'px';
+}
+function hideTip(){tip.classList.remove('show');}
+stage.addEventListener('mousemove',e=>{const el=e.target.closest('.view [data-go], .view [data-note]');if(el)showTip(el,e.clientX,e.clientY);else hideTip();});
+stage.addEventListener('mouseleave',hideTip);
+stage.addEventListener('focusin',e=>{const el=e.target.closest('.view [data-go], .view [data-note]');if(el){const r=el.getBoundingClientRect();showTip(el,r.left+r.width/2,r.top+r.height/2);}});
+stage.addEventListener('focusout',hideTip);
+let toastT=null;
+function toast(msg){
+  let t=stage.parentElement.querySelector('.toast');
+  if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');stage.parentElement.appendChild(t);}
+  t.textContent=msg;clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2600);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&cur&&LEVELS[cur].parent&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))go(LEVELS[cur].parent);
+});
+
+show(location.hash.slice(1)||'tower');
+})();
+</script>
+
+</body></html>
