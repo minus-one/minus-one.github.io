@@ -1,5 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Desktop Computer Atlas</title>
+<meta name="claude:search" content="An interactive, zoomable explainer of how a desktop computer works, from the case down to logic gates and single DRAM cells. Readers click parts of blueprint-style diagrams to drill into the CPU, memory, ring interconnect, PCIe, DMA, chipset and storage, with step-through traces, small simulators and Verilog at each level. Like a clickable textbook cutaway or exploded-view diagram, with Intro and Advanced text.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -128,6 +129,21 @@ abbr[title]{text-decoration:underline dotted;text-decoration-color:var(--muted);
 .gloss dt{font:600 12px var(--f-mono);color:var(--ink);padding-top:1px}
 .gloss dd{margin:0;color:var(--ink)}
 .gloss dd span{color:var(--muted)}
+.seg{margin:0;flex-wrap:wrap}
+.seg button{padding:7px 10px;white-space:nowrap;flex:1 1 auto}
+.crow{stroke:var(--line);stroke-width:.8;opacity:.6}
+.crow.on{stroke:var(--copper);stroke-width:3;opacity:1}
+.bits .t2{background:color-mix(in srgb,var(--tag) 10%,transparent)}
+.bits .i2{background:color-mix(in srgb,var(--idx) 12%,transparent)}
+.bits .o2{background:color-mix(in srgb,var(--off) 10%,transparent)}
+.bitlab2{display:grid;grid-template-columns:repeat(32,minmax(14px,1fr));min-width:470px;font:600 10px var(--f-mono);text-align:center;margin-top:2px}
+.bitlab2 span{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.bitlab2 .tt,.bitlab2 .t2t{color:var(--tag)} .bitlab2 .it,.bitlab2 .i2t{color:var(--idx)} .bitlab2 .ot,.bitlab2 .o2t{color:var(--off)}
+.mesi-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.mesi-row{grid-template-columns:minmax(0,1fr)}}
+.mesi-card{border:1px solid var(--rule);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--sheet);min-width:0}
+.mesi{font:700 30px/1.1 var(--f-display);color:var(--muted)}
+.mesi[data-st="M"]{color:var(--copper)} .mesi[data-st="E"]{color:var(--off)} .mesi[data-st="S"]{color:var(--tag)}
 .up{all:unset;cursor:pointer;margin-top:14px;font:500 13px var(--f-mono);color:var(--line)}
 .up:hover,.up:focus-visible{color:var(--copper)}
 
@@ -146,7 +162,7 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--copper);outline
 .btn.pri:hover{background:var(--copper);border-color:var(--copper);color:var(--sheet)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 .readout{font:13px/1.7 var(--f-mono);background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;overflow-x:auto;font-variant-numeric:tabular-nums}
-.readout .r{display:grid;grid-template-columns:76px max-content max-content;gap:0 16px;white-space:pre}
+.readout .r{display:grid;grid-template-columns:100px max-content max-content;gap:0 16px;white-space:pre}
 .readout .r span:first-child{color:var(--muted)}
 .readout .r.res span:nth-child(2){color:var(--copper);font-weight:600}
 .err{color:var(--copper);font-size:13px}
@@ -217,12 +233,14 @@ table.ways tr.hl td{background:var(--hot2)}
 .tog{cursor:pointer;outline:none}
 .tog:focus-visible circle{stroke-width:3}
 </style>
+</head><body>
+
 
 <div class="app">
   <header>
     <div class="brand">
       <h1>Desktop Computer Atlas</h1>
-      <p>Phase 1: the CPU and its on-chip memory. Click to zoom from the case down to logic gates.</p>
+      <p>The CPU, memory, interconnect and I/O. Click any solid part to zoom in, from the case down to logic gates and single DRAM cells.</p>
     </div>
     <div class="legend" aria-hidden="true">
       <span><i class="sw"></i>click to zoom in</span>
@@ -284,7 +302,7 @@ function sTower(){
   <g class="blk lock" data-note="Cooling is covered in a later phase." data-label="CPU cooler" tabindex="0">
     <rect class="b" x="296" y="88" width="82" height="96"/>${fins}<rect class="b" x="284" y="96" width="12" height="80"/>
   </g>
-  <g class="blk lock" data-note="DRAM sticks are the next phase: Memory." data-label="Memory (DIMMs)" tabindex="0">
+  <g class="blk hot" data-go="dimm" data-label="Memory (DIMMs)" tabindex="0" role="link" aria-label="Zoom into memory">
     <rect class="b" x="392" y="76" width="6" height="108"/><rect class="b" x="403" y="76" width="6" height="108"/><rect class="b" x="414" y="76" width="6" height="108"/><rect class="b" x="425" y="76" width="6" height="108"/>
   </g>
   <g class="blk lock" data-note="Graphics cards are covered in a later phase." data-label="Graphics card" tabindex="0">
@@ -295,7 +313,7 @@ function sTower(){
   </g>
   <rect class="fill-sheet" x="164" y="378" width="312" height="100" stroke="var(--rule)"/>
   <g class="blk lock" data-note="Power delivery comes in a later phase." data-label="Power supply" tabindex="0"><rect class="b" x="324" y="392" width="140" height="76"/><circle class="ln-thin deco" cx="394" cy="430" r="26"/></g>
-  <g class="blk lock" data-note="SSDs and storage come in a later phase." data-label="Storage (SSD)" tabindex="0"><rect class="b" x="182" y="400" width="96" height="36"/></g>
+  <g class="blk hot" data-go="storage" data-label="Storage interfaces" tabindex="0" role="link" aria-label="Zoom into storage interfaces"><rect class="b" x="182" y="400" width="96" height="36"/></g>
   <circle class="pulse" cx="320" cy="120" r="14"/>
   <text class="cap deco" x="349" y="214" text-anchor="middle">CPU under cooler</text>
   ${lead(166,104,144,104,'Front intake fans','end')}${lead(196,260,144,260,'Graphics card','end')}${lead(182,418,144,418,'Storage','end')}
@@ -321,15 +339,15 @@ function sBoard(){
   ${B({x:128,y:66,w:30,h:142,note:'Voltage regulators come in the Power phase.',lab:'VRM (voltage regulator module)'})}
   ${B({x:170,y:34,w:150,h:26,note:'Voltage regulators come in the Power phase.',lab:'VRM (voltage regulator module)'})}
   ${B({x:84,y:40,w:36,h:160,note:'External ports come in the I/O phase.',lab:'Rear I/O'})}
-  <g class="blk lock" data-note="DIMM slots and DRAM are the next phase: Memory." data-label="Memory slots (DIMM)" tabindex="0">
+  <g class="blk hot" data-go="dimm" data-label="Memory slots (DIMM)" tabindex="0" role="link" aria-label="Zoom into the memory slots">
     ${[344,362,380,398].map(x=>`<rect class="b" x="${x}" y="46" width="9" height="210" rx="1"/>`).join('')}</g>
   ${B({x:428,y:116,w:22,h:74,note:'Power delivery comes in a later phase.',lab:'24-pin ATX power'})}
-  ${B({x:100,y:268,w:260,h:13,note:'PCIe and the GPU come in the Interconnect phase.',lab:'PCIe x16 slot'})}
-  ${B({x:110,y:320,w:200,h:26,t:'M.2 SSD',note:'Storage comes in a later phase.'})}
-  ${B({x:100,y:380,w:120,h:10,note:'PCIe comes in the Interconnect phase.',lab:'PCIe x4 slot'})}
-  ${B({x:100,y:440,w:80,h:10,note:'PCIe comes in the Interconnect phase.',lab:'PCIe x1 slot'})}
-  ${B({x:332,y:376,w:76,h:76,t:'Chipset',note:'The chipset comes in the Interconnect phase.'})}
-  ${B({x:436,y:384,w:18,h:70,note:'Storage comes in a later phase.',lab:'SATA ports'})}
+  ${B({x:100,y:268,w:260,h:13,go:'pcie',lab:'PCIe x16 slot'})}
+  ${B({x:110,y:320,w:200,h:26,t:'M.2 SSD',go:'storage',lab:'M.2 SSD slot'})}
+  ${B({x:100,y:380,w:120,h:10,go:'pcie',lab:'PCIe x4 slot'})}
+  ${B({x:100,y:440,w:80,h:10,go:'pcie',lab:'PCIe x1 slot'})}
+  ${B({x:332,y:376,w:76,h:76,t:'Chipset',go:'chipset'})}
+  ${B({x:436,y:384,w:18,h:70,go:'storage',lab:'SATA ports'})}
   <text class="cap deco" x="230" y="262" text-anchor="middle">PCIe x16 · GPU</text>
   ${lead(102,60,72,60,'Rear I/O','end')}${lead(143,190,72,190,'VRM','end')}<text class="lbl m deco" x="68" y="208" text-anchor="end">voltage</text><text class="lbl m deco" x="68" y="222" text-anchor="end">regulator</text>${lead(100,274,72,274,'PCIe x16','end')}${lead(100,385,72,385,'PCIe x4','end')}
   ${lead(407,60,490,60,'DIMM slots')}${lead(450,150,490,150,'24-pin power')}${lead(330,120,490,104,'DDR5 traces')}${lead(408,414,490,414,'Chipset')}${lead(454,444,490,444,'SATA')}
@@ -392,12 +410,12 @@ function sDie(){
   let stops='';for(let i=0;i<8;i++)stops+=`<circle class="fill-cu deco" cx="${134.5+i*53}" cy="240" r="3.4"/>`;
   return `<svg class="view" viewBox="0 0 640 480" role="img" aria-label="Die floorplan with eight cores, shared L3, memory controller and I/O">${DEFS}
   <rect class="fill-paper" x="20" y="20" width="600" height="440" stroke="var(--line)" stroke-width="2"/>
-  ${B({x:32,y:32,w:64,h:416,t:'Memory controller · DDR5 PHY',go:'hierarchy',lab:'Memory controller',rot:1})}
-  ${B({x:544,y:32,w:64,h:416,t:'PCIe · I/O · system agent',note:'Interconnect, I/O, IOMMU and DMA come in a later phase.',lab:'I/O and PCIe',rot:1})}
+  ${B({x:32,y:32,w:64,h:416,t:'Memory controller · DDR5 PHY',go:'memctrl',lab:'Memory controller',rot:1})}
+  ${B({x:544,y:32,w:64,h:416,t:'PCIe · I/O · system agent',go:'io',lab:'I/O and PCIe',rot:1})}
   ${cores}
   <g class="blk hot" data-go="hierarchy" data-label="Shared L3 cache" tabindex="0" role="link" aria-label="Zoom into the memory hierarchy">${slices}
   <text class="t" x="320" y="276" text-anchor="middle">Shared L3 cache · 8 slices · 32 MiB</text></g>
-  <rect x="106" y="234" width="428" height="12" rx="6" fill="none" stroke="var(--copper)" stroke-width="1.6" class="deco"/>${stops}
+  <g class="blk hot" data-go="ring" data-label="Ring interconnect" tabindex="0" role="link" aria-label="Zoom into the ring interconnect"><rect class="b" x="106" y="232" width="428" height="16" rx="8"/></g>${stops}
   <path class="trace deco" d="M96 240 H106 M534 240 H544" style="opacity:1;stroke-width:1.6"/>
   </svg>`;
 }
@@ -427,7 +445,7 @@ function sCore(){
   ${B({id:'c-alu3',x:296,y:336,w:84,h:52,t:'ALU 3',s:'add·logic·shift',go:'alu'})}
   ${B({id:'c-br',x:388,y:336,w:70,h:52,t:'Branch',s:'resolve'})}
   ${B({id:'c-mul',x:466,y:336,w:70,h:52,t:'Mul/Div',note:'Multiplier and divider come in a later phase.'})}
-  ${B({id:'c-lsu',x:544,y:336,w:76,h:52,t:'Load/Store',s:'address gen'})}
+  ${B({id:'c-lsu',x:544,y:336,w:76,h:52,t:'Load/Store',s:'address gen',go:'vmem',lab:'Load/store unit and virtual memory'})}
   ${B({id:'c-l2',x:20,y:420,w:250,h:52,t:'L2 cache',s:'1 MiB · ~14 cycles',go:'hierarchy',lab:'Memory hierarchy'})}
   ${B({id:'c-l1d',x:286,y:420,w:180,h:52,t:'L1 D-cache',s:'32 KiB · ~5 cycles',go:'cache',lab:'L1 data cache'})}
   ${B({id:'c-fp',x:482,y:420,w:138,h:52,t:'FP / Vector',note:'Floating point and vector units come in a later phase.'})}
@@ -899,7 +917,7 @@ const HIER=[
   {n:'L1 D-cache',w:'per core',bytes:32*1024,lat:5,latT:'~5 cycles · 1 ns',go:'cache',cap:'32 KiB'},
   {n:'L2 cache',w:'per core',bytes:1<<20,lat:14,latT:'~14 cycles · 3 ns',cap:'1 MiB'},
   {n:'L3 cache',w:'shared, on die',bytes:32*(1<<20),lat:50,latT:'~50 cycles · 10 ns',cap:'32 MiB'},
-  {n:'DRAM',w:'off chip, DIMMs',bytes:32*Math.pow(2,30),lat:400,latT:'~400 cycles · 80 ns',note:'DRAM is the next phase: Memory.',cap:'32 GiB'}
+  {n:'DRAM',w:'off chip, DIMMs',bytes:32*Math.pow(2,30),lat:400,latT:'~400 cycles · 80 ns',go:'dimm',cap:'32 GiB'}
 ];
 function sHier(){
   const cx0=176,cw=210,lx0=420,lw=200,y0=54,rh=58;
@@ -913,7 +931,7 @@ function sHier(){
     const y=y0+i*rh+10;
     const kind=h.go?'hot':(h.note?'lock':'');
     const attrs=h.go?`data-go="${h.go}" data-label="${h.n}" tabindex="0" role="link" aria-label="Zoom into ${h.n}"`:h.note?`data-note="${h.note}" data-label="${h.n}" tabindex="0"`:'';
-    rows+=`<g class="blk ${kind}" ${attrs}><rect class="b" x="12" y="${y-4}" width="150" height="${rh-12}" rx="3"/>
+    rows+=`<g class="blk ${kind}" id="h-${i}" ${attrs}><rect class="b" x="12" y="${y-4}" width="150" height="${rh-12}" rx="3"/>
       <text class="t" x="22" y="${y+14}">${h.n}</text><text class="s" x="22" y="${y+29}">${h.w}</text></g>`;
     const cw2=Math.max(cX(h.bytes)-cx0,2);
     rows+=`<rect x="${cx0}" y="${y+4}" width="${cw2}" height="22" rx="2" fill="var(--line)" opacity="${0.35+i*0.12}"/><text class="mono" x="${cx0+cw2+6}" y="${y+19}">${h.cap}</text>`;
@@ -927,6 +945,7 @@ function sHier(){
    <text class="mono" x="12" y="${y0+rh*5+20}" style="fill:var(--muted)">On-chip above the line · the CPU–memory complex</text>
    <path d="M12 ${y0+rh*4+4} H628" stroke="var(--copper)" stroke-dasharray="6 4" stroke-width="1.2"/>
   </svg>
+  ${traceUI('ld','Follow a load that misses every cache')}
   <div class="tool"><span class="sec-h">If an L1 hit took one second</span>
   <div class="readout">${HIER.slice(1).map(h=>`<div class="r"><span>${h.n.split(' ')[0]}</span><span>${String(+(h.lat/5).toFixed(1)).padStart(4,' ')} s</span><span>${h.n==='DRAM'?'over a minute: why caches exist':''}</span></div>`).join('')}</div>
   <p class="note" style="margin:0">Figures are typical for a 2024–2026 desktop core; exact values vary by design.</p></div>`;
@@ -956,6 +975,7 @@ function sCache(){
     <div class="row note" style="gap:16px"><span><svg width="12" height="10"><rect class="cell v" width="12" height="10"/></svg> valid line</span><span><svg width="12" height="10"><rect class="cell hit" width="12" height="10"/></svg> hit</span><span><svg width="12" height="10"><rect class="cell fill" width="12" height="10"/></svg> filled on miss</span><span><svg width="12" height="10"><rect class="setcol" width="12" height="10"/></svg> set being searched</span></div>
     <span class="sec-h" id="cSetH">Set contents</span>
     <div class="scroll-x"><table class="ways" id="cWays"></table></div>
+    <p class="note" style="margin:0">Every valid line here is E (Exclusive): only this core has read it. The ring level shows lines becoming Shared or Modified when two cores use them.</p>
   </div>`;
 }
 function initCache(){
@@ -979,7 +999,7 @@ function initCache(){
     if(L){
       const set=C.sets[L.idx];const order=[...set.keys()].filter(k=>set[k].v).sort((x,y)=>set[y].t-set[x].t);
       $('#cSetH').textContent=`Set ${L.idx}: the only place this address can live`;
-      $('#cWays').innerHTML='<tr><th>way</th><th>valid</th><th>tag</th><th>holds bytes</th><th>LRU rank</th></tr>'+set.map((l,k)=>`<tr class="${k===L.way?'hl':''}"><td>${k}</td><td>${l.v}</td><td>${l.v?hx(l.tag).replace('0x0000_','0x'):'–'}</td><td>${l.v?hx(((l.tag<<12)|(L.idx<<6))>>>0)+' + 0…63':'–'}</td><td>${l.v?(order.indexOf(k)===0?'most recent':order.indexOf(k)===order.length-1&&order.length===8?'next to evict':order.indexOf(k)+1):'–'}</td></tr>`).join('');
+      $('#cWays').innerHTML='<tr><th>way</th><th>valid</th><th>MESI</th><th>tag</th><th>holds bytes</th><th>LRU rank</th></tr>'+set.map((l,k)=>`<tr class="${k===L.way?'hl':''}"><td>${k}</td><td>${l.v}</td><td>${l.v?'E':'I'}</td><td>${l.v?hx(l.tag).replace('0x0000_','0x'):'–'}</td><td>${l.v?hx(((l.tag<<12)|(L.idx<<6))>>>0)+' + 0…63':'–'}</td><td>${l.v?(order.indexOf(k)===0?'most recent':order.indexOf(k)===order.length-1&&order.length===8?'next to evict':order.indexOf(k)+1):'–'}</td></tr>`).join('');
     }else{$('#cSetH').textContent='Set contents';$('#cWays').innerHTML='<tr><td class="note">Access an address to see its set.</td></tr>';}
   }
   function stop(){if(C.timer){clearInterval(C.timer);C.timer=null;}}
@@ -1002,6 +1022,947 @@ function initCache(){
   return stop;
 }
 
+
+
+/* ================= PHASE 2: MEMORY ================= */
+
+/* ---------- shared step-through trace ---------- */
+function traceUI(pfx,title){
+  return `<div class="tool"><div class="row" style="justify-content:space-between;align-items:center">
+   <span class="sec-h" style="margin:0">${title}</span>
+   <div class="row"><button class="btn" id="${pfx}Prev">Back</button><button class="btn pri" id="${pfx}Next">Next</button></div></div>
+   <div class="steps" id="${pfx}Steps"></div><div class="tracebox" id="${pfx}Text"></div></div>`;
+}
+function traceInit(pfx,steps,lv,extra){
+  let i=0;const st=$('#'+pfx+'Steps');
+  st.innerHTML=steps.slice(1).map((s,k)=>`<span data-k="${k+1}">${k+1} ${s.k}</span>`).join('');
+  const all=new Set();steps.forEach(s=>(s.ids||[]).forEach(x=>all.add(x)));
+  function draw(){
+    all.forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on')});
+    (steps[i].ids||[]).forEach(id=>{const e=document.getElementById(id);if(e)e.classList.add('on')});
+    st.querySelectorAll('span').forEach(s=>{const k=+s.dataset.k;s.className=k===i?'on':(k<i?'done':'')});
+    const tx=$('#'+pfx+'Text');tx.innerHTML=steps[i].t;annotate(tx,lv,true);
+    $('#'+pfx+'Prev').disabled=i===0;
+    $('#'+pfx+'Next').textContent=i===steps.length-1?'Restart':'Next';
+    if(extra)extra(i);
+  }
+  $('#'+pfx+'Next').onclick=()=>{i=i===steps.length-1?0:i+1;draw()};
+  $('#'+pfx+'Prev').onclick=()=>{if(i>0)i--;draw()};
+  draw();
+}
+function segUI(id,opts,cur){return `<div class="tiers seg" role="group" id="${id}">${opts.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;}
+function segInit(id,fn){const g=$('#'+id);g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v);});}
+function codeTabs(pfx,tabs){
+  return `<div class="tabs" role="tablist">${tabs.map((t,i)=>`<button role="tab" aria-selected="${i===0}" data-ct="${pfx}${i}">${t[0]}</button>`).join('')}</div><div id="${pfx}Box"></div>`;
+}
+function codeTabsInit(pfx,tabs){
+  const box=$('#'+pfx+'Box');
+  const set=i=>{box.innerHTML=codeBlock(tabs[i][1]).replace('style="border-top:1px solid var(--rule);border-radius:4px"','');
+    stage.querySelectorAll(`[data-ct^="${pfx}"]`).forEach(b=>b.setAttribute('aria-selected',b.dataset.ct===pfx+i));};
+  stage.querySelectorAll(`[data-ct^="${pfx}"]`).forEach(b=>b.onclick=()=>set(+b.dataset.ct.slice(pfx.length)));
+  set(0);
+}
+function bitsField(addr,fields){
+  // fields: [[label,width,cls]] from MSB to LSB, widths sum to 32
+  const bits=(addr>>>0).toString(2).padStart(32,'0');let k=0,cells='',labs='';
+  fields.forEach(([lab,w,c])=>{for(let j=0;j<w;j++)cells+=`<span class="${c}">${bits[k++]}</span>`;labs+=`<span class="${c}t" style="grid-column:span ${w}">${lab}</span>`;});
+  return `<div class="scroll-x"><div class="bits">${cells}</div><div class="bitlab2">${labs}</div></div>`;
+}
+
+/* ---------- DIMMs ---------- */
+const DIMM={cfg:'2',speed:6000};
+function sDimm(){
+  const slots=[['A1',34],['A2',100],['B1',190],['B2',256]];
+  const pop={'1':['A2'],'2':['A2','B2'],'4':['A1','A2','B1','B2']}[DIMM.cfg];
+  let s='';
+  slots.forEach(([n,y])=>{
+    const on=pop.includes(n), ch=n[0];
+    s+=`<path class="w${on?' hi':''}" d="M140 ${y+28} H170"/>`;
+    s+=`<text class="mono" x="560" y="${y-4}" style="fill:var(--muted)">Slot ${n}</text>`;
+    if(!on){s+=`<rect x="170" y="${y}" width="452" height="56" rx="3" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/><text class="mono" x="396" y="${y+32}" text-anchor="middle" style="fill:var(--muted)">empty</text>`;return;}
+    s+=`<rect class="fill-sheet" x="170" y="${y}" width="452" height="56" rx="3" stroke="var(--line)" stroke-width="1.4"/>`;
+    for(let k=0;k<8;k++){
+      const x=k<4?182+k*46:426+(k-4)*46;
+      s+=B({x,y:y+9,w:40,h:38,t:'16 Gb',s:'x8',go:'dramchip',lab:`DRAM chip ${k} (subchannel ${k<4?0:1})`});
+    }
+    s+=`<rect class="fill-paper" x="370" y="${y+9}" width="48" height="18" stroke="var(--line)"/><text class="mono" x="394" y="${y+22}" text-anchor="middle">PMIC</text>`;
+    s+=`<rect class="fill-paper" x="370" y="${y+31}" width="48" height="16" stroke="var(--line)"/><text class="mono" x="394" y="${y+43}" text-anchor="middle">SPD</text>`;
+  });
+  return `<svg class="view" viewBox="0 0 640 340" role="img" aria-label="Memory controller with two DDR5 channels and four DIMM slots">${DEFS}
+   ${B({x:16,y:34,w:124,h:278,t:'Memory controller',s:'on the CPU die',go:'memctrl',lab:'Memory controller'})}
+   <text class="cap" x="146" y="24">Channel A</text><text class="cap" x="146" y="182">Channel B</text>
+   <path d="M146 166 H626" stroke="var(--rule)" stroke-dasharray="3 3"/>
+   ${s}
+   <text class="mono" x="296" y="332" text-anchor="middle" style="fill:var(--muted)">subchannel 0 · 32 bits</text><text class="mono" x="518" y="332" text-anchor="middle" style="fill:var(--muted)">subchannel 1 · 32 bits</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Populate the slots</span>
+   <div class="row">${segUI('dCfg',[['1','1 stick'],['2','2 sticks'],['4','4 sticks']],DIMM.cfg)}
+    <div class="field"><label for="dSpeed">Speed</label><select id="dSpeed">${[4800,5600,6000,6400,8000].map(v=>`<option value="${v}" ${v===DIMM.speed?'selected':''}>DDR5-${v}</option>`).join('')}</select></div></div>
+   <div class="readout" id="dOut"></div><p class="note" id="dNote" style="margin:0"></p></div>`;
+}
+function initDimm(){
+  function calc(){
+    const n=+DIMM.cfg, ch=n===1?1:2, per=n===4?2:1;
+    const mts=DIMM.speed, bw=mts*8*ch/1000;
+    const r=(a,b,c)=>`<div class="r"><span>${a}</span><span>${b}</span><span>${c||''}</span></div>`;
+    $('#dOut').innerHTML=r('channels',ch+' of 2',ch===2?'dual channel':'single channel: half the bandwidth')+
+      r('bus width',ch*64+' bits',`${ch*2} independent 32-bit subchannels`)+
+      r('peak',bw.toFixed(1)+' GB/s',`${mts} MT/s × 8 bytes × ${ch}`)+
+      r('capacity',n*16+' GiB',`${n} × 16 GiB, 8 chips each`)+
+      r('1 GiB read',(1.0737/bw*1000).toFixed(1)+' ms','at peak, never reached in practice');
+    $('#dNote').textContent=per===2?'Two sticks per channel share the same wires, so each signal sees two loads. Most boards then lower the speed, often to DDR5-4800 to 5600.':n===1?'One stick leaves channel B idle. Adding a matching second stick in B2 doubles peak bandwidth.':'Slots A2 and B2 are the ones farthest from the CPU; boards are tuned for one stick per channel in those slots.';
+  }
+  segInit('dCfg',v=>{DIMM.cfg=v;show('dimm');});
+  $('#dSpeed').onchange=e=>{DIMM.speed=+e.target.value;calc();};
+  calc();
+}
+
+/* ---------- DRAM chip ---------- */
+const CHIP={open:null};
+function sDramChip(){
+  let g='';
+  for(let bg=0;bg<8;bg++){const gx=24+(bg%4)*70, gy=bg<4?40:186;
+    g+=`<rect x="${gx}" y="${gy}" width="62" height="130" rx="2" fill="none" stroke="var(--line)" stroke-dasharray="3 2"/><text class="mono" x="${gx+31}" y="${gy-5}" text-anchor="middle" style="fill:var(--muted)">BG${bg}</text>`;
+    for(let b=0;b<4;b++)g+=B({x:gx+5,y:gy+5+b*31,w:52,h:27,t:'B'+b,go:'dramcell',lab:`Bank ${b} of bank group ${bg}`,cls:bg===0&&b===0?'sel':''});
+  }
+  let rows='';for(let r=0;r<16;r++)rows+=`<line id="cr${r}" class="crow" x1="420" y1="${48+r*12}" x2="600" y2="${48+r*12}"/>`;
+  let cols='';for(let c=0;c<16;c++)cols+=`<line class="ln-thin" x1="${426+c*11.4}" y1="42" x2="${426+c*11.4}" y2="234"/>`;
+  return `<svg class="view" viewBox="0 0 640 360" role="img" aria-label="A DDR5 chip with 8 bank groups of 4 banks, and one bank's array">${DEFS}
+   <text class="cap" x="24" y="22">16 Gb DDR5 chip · 32 banks</text>
+   ${g}
+   <path class="lead deco" d="M81 50 L360 46"/>
+   <text class="cap" x="380" y="22">Inside one bank (bank 0)</text>
+   <rect class="fill-paper" x="380" y="40" width="226" height="198" stroke="var(--line)"/>
+   ${cols}${rows}
+   <g class="blk hot" data-go="dramcell" data-label="Memory cell" tabindex="0" role="link" aria-label="Zoom into one memory cell"><rect class="b" x="${426+5*11.4-5}" y="${48+5*12-5}" width="10" height="10" rx="1"/></g>
+   ${B({x:380,y:40,w:36,h:198,t:'Row decoder',rot:1})}
+   ${B({id:'chRB',x:420,y:244,w:186,h:30,t:'Sense amplifiers = row buffer',s:'1 KiB'})}
+   ${B({x:420,y:282,w:186,h:26,t:'Column select'})}
+   <path class="arr" d="M513 308 V330"/><text class="mono" x="520" y="342">16 bytes per burst to the pins</text>
+   <text class="mono" x="612" y="56" style="fill:var(--muted)">row 0</text><text class="mono" x="612" y="232" style="fill:var(--muted)">…65,535</text>
+   <text class="mono" x="380" y="354" style="fill:var(--muted)">16 of 65,536 rows drawn</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Send commands to bank 0</span>
+   <div class="row">
+    <div class="field"><label for="chRow">Row (0–65535)</label><input type="text" id="chRow" value="5" autocomplete="off"></div>
+    <div class="field"><label for="chCol">Column (0–63)</label><input type="text" id="chCol" value="12" autocomplete="off"></div>
+    <button class="btn" id="chAct">ACT · open row</button><button class="btn" id="chRd">RD · read</button><button class="btn" id="chPre">PRE · close</button>
+   </div><div class="tracebox" id="chOut"></div></div>`;
+}
+function initDramChip(){
+  const out=$('#chOut');
+  const num=(id,max)=>{const v=parseNum($('#'+id).value);return v===null||v>max?null:v;};
+  function draw(msg){
+    stage.querySelectorAll('.crow').forEach(l=>l.classList.remove('on'));
+    $('#chRB').classList.toggle('on',CHIP.open!==null);
+    if(CHIP.open!==null){const l=$('#cr'+(CHIP.open%16));if(l)l.classList.add('on');}
+    out.innerHTML=(msg||'')+`<div class="note" style="margin-top:6px">Bank state: ${CHIP.open===null?'closed (precharged)':'row '+CHIP.open+' open in the row buffer'}</div>`;
+    annotate(out,'dramchip',true);
+  }
+  $('#chAct').onclick=()=>{const r=num('chRow',65535);if(r===null)return draw('Enter a row number from 0 to 65535.');
+    if(CHIP.open!==null)return draw(`<b>Refused.</b> Row ${CHIP.open} is already open. A bank holds one open row at a time, so send PRE first.`);
+    CHIP.open=r;draw(`<b>ACT row ${r}.</b> The row decoder raises one wordline. All 8,192 cells in that row dump their charge onto the bitlines, and the sense amplifiers latch the whole 1 KiB row. This takes tRCD ≈ 13 ns.`);};
+  $('#chRd').onclick=()=>{const c=num('chCol',63);if(c===null)return draw('Enter a column from 0 to 63.');
+    if(CHIP.open===null)return draw('<b>Refused.</b> No row is open. Send ACT first: data can only be read out of the row buffer.');
+    draw(`<b>RD column ${c}.</b> Column select picks 16 bytes (bytes ${c*16}–${c*16+15}) out of the open row and streams them out over 16 beats. First data after tCL ≈ 10 ns. Another RD to the same row is a <b>row hit</b> and needs no new ACT.`);};
+  $('#chPre').onclick=()=>{if(CHIP.open===null)return draw('The bank is already closed.');const r=CHIP.open;CHIP.open=null;
+    draw(`<b>PRE.</b> The row buffer writes row ${r} back into its cells, the wordline drops, and the bitlines return to half voltage, ready for the next ACT. This takes tRP ≈ 13 ns.`);};
+  draw('Open a row with ACT, then read from it with RD. Try RD before ACT, or ACT twice.');
+}
+
+/* ---------- DRAM cell ---------- */
+const CELL={bit:1,refresh:'32',hot:false};
+const CELL_STEPS=[
+ {k:'Ready',v:[1.1,0.55,0.55],wl:0,t:'The cell stores a <b>1</b> as about 1.1 V on its capacitor. The transistor is off, so the charge is trapped. Press <b>Next</b> to read it.'},
+ {k:'Precharge',v:[1.1,0.55,0.55],wl:0,t:'<b>Precharge.</b> Both the bitline and the reference bitline are held at exactly half the supply, 0.55 V. This is what PRE does to every bitline in the bank.'},
+ {k:'Wordline on',v:[0.60,0.60,0.55],wl:1,t:'<b>Wordline on (ACT).</b> The transistor connects the tiny capacitor (≈ 10 fF) to the long bitline (≈ 10× more capacitance). The charge spreads out, nudging the bitline up by only ≈ 50 mV. The cell itself drops to 0.60 V: reading has nearly erased it.'},
+ {k:'Sense',v:[0.60,1.1,0],wl:1,t:'<b>Sense.</b> The sense amplifier, two cross-coupled inverters, compares the bitline with the reference. It sees the bitline is higher and drives it all the way to 1.1 V, and the reference to 0 V. The bit is now latched in the row buffer.'},
+ {k:'Restore',v:[1.1,1.1,0],wl:1,t:'<b>Restore.</b> The wordline is still on, so the full 1.1 V on the bitline recharges the capacitor. Reads are destructive, so every read must rewrite the cell. That is why a row must stay open for at least tRAS ≈ 32 ns.'},
+ {k:'Close',v:[1.1,0.55,0.55],wl:0,t:'<b>Close (PRE).</b> The wordline drops and the transistor turns off, trapping the charge again. The bitlines return to 0.55 V, ready for the next row.'}
+];
+function cellSvg(st){
+  const bit=CELL.bit; // a stored 0 mirrors every voltage around 0.55 V
+  const m=bit?st.v:st.v.map(x=>x===0.55?0.55:+(1.1-x).toFixed(2));
+  const [vc,vb,vr]=m;const hi=x=>x>0.56;
+  return `<svg class="view" viewBox="0 0 640 300" role="img" aria-label="One DRAM cell with its bitline and sense amplifier">
+   <path class="w${st.wl?' hi':''}" d="M60 60 H600"/><text class="mono" x="60" y="50" style="fill:${st.wl?'var(--copper)':'var(--muted)'}">wordline ${st.wl?'on':'off'}</text>
+   <path class="w${hi(vb)?' hi':''}" d="M200 40 V240"/><text class="mono" x="206" y="36">bitline ${vb.toFixed(2)} V</text>
+   <path class="w${hi(vr)?' hi':''}" d="M520 40 V240"/><text class="mono" x="634" y="36" text-anchor="end">reference bitline ${vr.toFixed(2)} V</text>
+   <path class="w" d="M200 100 H250"/><rect class="gate${st.wl?' hi':''}" x="250" y="88" width="40" height="24"/>
+   <path class="w${st.wl?' hi':''}" d="M270 88 V60"/><text class="mono" x="270" y="104" text-anchor="middle">T</text>
+   <path class="w" d="M290 100 H330 V130"/>
+   <path class="w" d="M310 130 H350 M310 140 H350" style="stroke-width:2.4"/>
+   <path class="w" d="M330 140 V170 M316 170 H344 M321 176 H339 M326 182 H334"/>
+   <rect x="368" y="${180-80*vc/1.1}" width="16" height="${80*vc/1.1}" fill="var(--copper)" opacity=".8"/><rect x="368" y="100" width="16" height="80" fill="none" stroke="var(--line)"/>
+   <text class="mono" x="392" y="134">capacitor</text><text class="mono" x="392" y="150" style="fill:var(--copper);font-weight:600">${vc.toFixed(2)} V</text>
+   <rect class="gate${hi(vb)||hi(vr)?' hi':''}" x="180" y="240" width="360" height="40" rx="4"/>
+   <text class="t" x="360" y="258" text-anchor="middle" style="font:600 13px var(--f-display)">Sense amplifier</text>
+   <text class="mono" x="360" y="273" text-anchor="middle" style="fill:var(--muted)">${st.k==='Sense'||st.k==='Restore'?'latched: '+bit:'compares the two bitlines'}</text>
+   <text class="lbl" x="60" y="140">One cell =</text><text class="lbl" x="60" y="156">1 transistor (T)</text><text class="lbl" x="60" y="172">+ 1 capacitor</text>
+  </svg>`;
+}
+function leakSvg(){
+  const tau=(CELL.hot?117:235), th=0.75, R=CELL.refresh==='off'?Infinity:+CELL.refresh, T=200;
+  const X=t=>50+t/T*560, Y=v=>200-v/1.2*170;let pts=[],fail=null,last=0;
+  for(let t=0;t<=T;t+=0.5){const since=R===Infinity?t:t%R;const v=1.1*Math.exp(-since/tau);if(fail===null&&v<th)fail=t;pts.push(`${X(t).toFixed(1)},${Y(fail!==null&&t>=fail?Math.min(v,th):v).toFixed(1)}`);if(fail!==null)break;last=t;}
+  let ticks='';[0,32,64,96,128,160,200].forEach(t=>ticks+=`<line class="ln-thin" x1="${X(t)}" y1="30" x2="${X(t)}" y2="200"/><text class="mono" x="${X(t)}" y="216" text-anchor="middle" style="fill:var(--muted)">${t}</text>`);
+  return `<svg class="view" viewBox="0 0 640 236" role="img" aria-label="Cell voltage over time with refresh">
+   ${ticks}<text class="mono" x="620" y="216" text-anchor="end" style="fill:var(--muted)">ms</text>
+   <line x1="50" y1="${Y(th)}" x2="610" y2="${Y(th)}" stroke="var(--copper)" stroke-dasharray="5 4"/><text class="mono" x="54" y="${Y(th)-5}" style="fill:var(--copper)">below this, a 1 reads as 0</text>
+   <text class="mono" x="44" y="${Y(1.1)+4}" text-anchor="end" style="fill:var(--muted)">1.1 V</text><text class="mono" x="44" y="${Y(0)+4}" text-anchor="end" style="fill:var(--muted)">0 V</text>
+   <polyline points="${pts.join(' ')}" fill="none" stroke="var(--line)" stroke-width="2"/>
+   ${fail!==null?`<circle cx="${X(fail)}" cy="${Y(th)}" r="6" fill="var(--copper)"/><text class="lbl" x="${Math.min(X(fail)+10,470)}" y="${Y(th)+22}" style="fill:var(--copper);font-weight:600">bit lost at ${fail.toFixed(0)} ms</text>`:`<text class="lbl" x="606" y="44" text-anchor="end" style="fill:var(--off);font-weight:600">bit kept</text>`}
+  </svg>`;
+}
+function sDramCell(){
+  return `<div id="clSvg"></div>${traceUI('cl','Read one bit, step by step')}
+   <div class="row" style="margin-top:8px">${segUI('clBit',[['1','Cell stores 1'],['0','Cell stores 0']],String(CELL.bit))}</div>
+   <div class="tool"><span class="sec-h">Charge leaks away: why DRAM needs refresh</span>
+    <div class="row">${segUI('clRef',[['off','No refresh'],['128','Every 128 ms'],['64','Every 64 ms'],['32','Every 32 ms']],CELL.refresh)}
+     ${segUI('clHot',[['n','Normal'],['h','Hot (above 85 °C)']],CELL.hot?'h':'n')}</div>
+    <div id="clLeak">${leakSvg()}</div>
+    <p class="note" style="margin:0">This is one of the leakiest cells on the chip; most hold their charge for seconds. Leakage roughly doubles for every 10 °C, so hot memory must refresh more often. DDR5 refreshes every row at least every 32 ms.</p></div>`;
+}
+function initDramCell(){
+  let idx=0;
+  const draw=()=>{$('#clSvg').innerHTML=cellSvg(CELL_STEPS[idx]);
+    const tx=$('#clText');const old=tx.querySelector('.mir');if(old)old.remove();
+    if(CELL.bit===0&&idx>1){const n=document.createElement('div');n.className='note mir';n.style.marginTop='6px';n.textContent='The cell holds a 0, so every change is mirrored: the bitline dips about 50 mV below 0.55 V, and the amplifier drives it down to 0 V.';tx.appendChild(n);}};
+  traceInit('cl',CELL_STEPS.map(s=>({k:s.k,t:s.t})),'dramcell',i=>{idx=i;draw();});
+  segInit('clBit',v=>{CELL.bit=+v;draw();});
+  segInit('clRef',v=>{CELL.refresh=v;$('#clLeak').innerHTML=leakSvg();});
+  segInit('clHot',v=>{CELL.hot=v==='h';$('#clLeak').innerHTML=leakSvg();});
+}
+
+/* ---------- Memory controller ---------- */
+const MC_T={tRCD:13,tCL:10,tRP:13,tRAS:32,tRTP:7.5,tBurst:2.7,tCmd:1};
+const MC={pat:'pingpong',pol:'fcfs'};
+function mcDecode(a){a>>>=0;return {off:a&63,ch:(a>>>6)&1,col:(a>>>7)&63,bank:(a>>>13)&3,bg:(a>>>15)&7,row:a>>>18};}
+function mcPattern(p){
+  const base=0x00A40000;let a=[];
+  if(p==='stream')for(let i=0;i<8;i++)a.push(base+i*128);
+  if(p==='conflict')for(let i=0;i<8;i++)a.push(base+i*(1<<18));
+  if(p==='banks')for(let i=0;i<8;i++)a.push(base+i*(1<<13));
+  if(p==='pingpong')for(let i=0;i<8;i++)a.push(base+(i%2)*(1<<18)+(i>>1)*128);
+  return a;
+}
+function mcSim(addrs,policy){
+  const reqs=addrs.map((a,i)=>Object.assign({id:i,addr:a>>>0},mcDecode(a)));
+  reqs.forEach(r=>r.bk=r.bg*4+r.bank);
+  let order=reqs.slice();
+  if(policy==='frfcfs'){const open={},pend=reqs.slice();order=[];
+    while(pend.length){let k=pend.findIndex(r=>open[r.bk]===r.row);if(k<0)k=0;const r=pend.splice(k,1)[0];open[r.bk]=r.row;order.push(r);}}
+  const T=MC_T,banks={};let cmdFree=0,busFree=0;const cmds=[];
+  order.forEach(r=>{
+    const b=banks[r.bk]||(banks[r.bk]={open:-1,actAt:-1e9,lastRd:-1e9,rdReady:0,actReady:0});
+    const t=cmdFree;let rd,first;
+    if(b.open===r.row){r.kind='hit';rd=Math.max(t,b.rdReady);first=rd;}
+    else if(b.open===-1){r.kind='miss';const act=Math.max(t,b.actReady);cmds.push({c:'ACT',t:act,bk:r.bk,id:r.id});b.actAt=act;rd=act+T.tRCD;first=act;}
+    else{r.kind='conflict';const pre=Math.max(t,b.actAt+T.tRAS,b.lastRd+T.tRTP);cmds.push({c:'PRE',t:pre,bk:r.bk,id:r.id});const act=pre+T.tRP;cmds.push({c:'ACT',t:act,bk:r.bk,id:r.id});b.actAt=act;rd=act+T.tRCD;first=pre;}
+    let ds=rd+T.tCL;if(ds<busFree){rd+=busFree-ds;ds=busFree;}
+    cmds.push({c:'RD',t:rd,bk:r.bk,id:r.id});
+    b.open=r.row;b.lastRd=rd;b.rdReady=rd+T.tBurst;
+    r.ds=ds;r.done=ds+T.tBurst;busFree=r.done;cmdFree=first+T.tCmd;
+  });
+  const total=Math.max(...reqs.map(r=>r.done));
+  return {reqs,order,cmds,total,avg:reqs.reduce((s,r)=>s+r.done,0)/reqs.length,hits:reqs.filter(r=>r.kind==='hit').length};
+}
+function mcTimeline(res){
+  const bks=[...new Set(res.order.map(r=>r.bk))];const W=540,x0=86,sc=W/Math.max(res.total,1);
+  const lane=i=>30+i*28, X=t=>x0+t*sc;let s='';
+  bks.forEach((bk,i)=>{s+=`<text class="mono" x="${x0-8}" y="${lane(i)+15}" text-anchor="end">BG${bk>>2} B${bk&3}</text><line class="ln-thin" x1="${x0}" y1="${lane(i)+20}" x2="${x0+W}" y2="${lane(i)+20}"/>`;});
+  const dl=lane(bks.length);
+  s+=`<text class="mono" x="${x0-8}" y="${dl+15}" text-anchor="end" style="font-weight:600">data bus</text><line class="ln-thin" x1="${x0}" y1="${dl+20}" x2="${x0+W}" y2="${dl+20}"/>`;
+  res.cmds.forEach(c=>{const i=bks.indexOf(c.bk),col=c.c==='ACT'?'var(--copper)':c.c==='RD'?'var(--tag)':'var(--muted)';
+    s+=`<rect x="${X(c.t).toFixed(1)}" y="${lane(i)+2}" width="16" height="16" rx="2" fill="${col}"/><text class="mono" x="${(X(c.t)+8).toFixed(1)}" y="${lane(i)+14}" text-anchor="middle" style="fill:var(--sheet);font-size:9px;font-weight:600">${c.c[0]}</text>`;});
+  res.reqs.forEach(r=>{s+=`<rect x="${X(r.ds).toFixed(1)}" y="${dl+2}" width="${Math.max(r.done-r.ds,0)*sc}" height="16" fill="${r.kind==='hit'?'var(--off)':r.kind==='miss'?'var(--tag)':'var(--copper)'}" opacity=".85" stroke="var(--sheet)"/><text class="mono" x="${(X(r.ds)+(r.done-r.ds)*sc/2).toFixed(1)}" y="${dl+14}" text-anchor="middle" style="fill:var(--sheet);font-size:9px;font-weight:600">${r.id}</text>`;});
+  const step=res.total>150?50:res.total>60?20:10;
+  for(let t=0;t<=res.total;t+=step)s+=`<text class="mono" x="${X(t)}" y="${dl+36}" text-anchor="middle" style="fill:var(--muted);font-size:9px">${t}</text>`;
+  s+=`<text class="mono" x="${x0+W}" y="${dl+36}" text-anchor="end" style="fill:var(--muted);font-size:9px">ns</text>`;
+  return `<svg class="view" viewBox="0 0 640 ${dl+44}" role="img" aria-label="DRAM command timeline" style="min-width:560px">${s}</svg>`;
+}
+const MC_V=`// dram_bank_fsm.v: the controller's view of one DRAM bank
+// Timing parameters are in controller clock cycles.
+module dram_bank_fsm #(parameter T_RCD = 4, T_RP = 4, T_RAS = 10) (
+    input  wire        clk, rst,
+    input  wire        req_valid,        // a read is waiting for this bank
+    input  wire [15:0] req_row,
+    output reg  [1:0]  cmd,              // command sent to the DRAM this cycle
+    output reg         req_done,         // the read was issued (row hit)
+    output reg  [15:0] open_row,
+    output reg         row_open
+);
+    localparam NOP = 2'd0, ACT = 2'd1, RD = 2'd2, PRE = 2'd3;
+    localparam S_IDLE = 2'd0, S_ACTIVATING = 2'd1, S_ACTIVE = 2'd2, S_PRECHARGING = 2'd3;
+    reg [1:0] state;
+    reg [7:0] timer, ras_timer;
+
+    always @(posedge clk) begin
+        cmd      <= NOP;
+        req_done <= 1'b0;
+        if (rst) begin
+            state <= S_IDLE; row_open <= 1'b0; open_row <= 16'd0;
+            timer <= 8'd0;   ras_timer <= 8'd0;
+        end else begin
+            if (timer != 0)     timer     <= timer - 1;
+            if (ras_timer != 0) ras_timer <= ras_timer - 1;
+            case (state)
+                S_IDLE: if (req_valid) begin                 // bank closed: open the row
+                    cmd <= ACT; open_row <= req_row; row_open <= 1'b1;
+                    timer <= T_RCD - 1; ras_timer <= T_RAS - 1;
+                    state <= S_ACTIVATING;
+                end
+                S_ACTIVATING:  if (timer <= 1) state <= S_ACTIVE;   // wait tRCD
+                S_ACTIVE: if (req_valid) begin
+                    if (req_row == open_row) begin               // row hit
+                        cmd <= RD; req_done <= 1'b1;
+                    end else if (ras_timer == 0) begin           // row conflict
+                        cmd <= PRE; row_open <= 1'b0;
+                        timer <= T_RP - 1; state <= S_PRECHARGING;
+                    end                                          // else wait for tRAS
+                end
+                S_PRECHARGING: if (timer <= 1) state <= S_IDLE;     // wait tRP
+            endcase
+        end
+    end
+endmodule`;
+const MC_TB=`// tb_bank.v: send reads to rows 5, 5, 9 and check the timing gaps
+module tb_bank;
+    reg clk = 0, rst = 1, req_valid = 0;
+    reg [15:0] req_row;
+    wire [1:0] cmd; wire req_done, row_open; wire [15:0] open_row;
+    integer cycle = 0, t_act = 0, t_pre = 0, k;
+    reg [15:0] rows [0:2];
+
+    dram_bank_fsm #(.T_RCD(4), .T_RP(4), .T_RAS(10)) dut (
+        .clk(clk), .rst(rst), .req_valid(req_valid), .req_row(req_row),
+        .cmd(cmd), .req_done(req_done), .open_row(open_row), .row_open(row_open));
+
+    always #5 clk = ~clk;
+    always @(posedge clk) begin
+        cycle = cycle + 1;
+        if (cmd == 2'd1) begin $display("%0d ACT row %0d", cycle, open_row);
+            if (t_pre && cycle - t_pre < 4) $display("FAIL tRP"); t_act = cycle; end
+        if (cmd == 2'd2) begin $display("%0d RD", cycle);
+            if (cycle - t_act < 4) $display("FAIL tRCD"); end
+        if (cmd == 2'd3) begin $display("%0d PRE", cycle);
+            if (cycle - t_act < 10) $display("FAIL tRAS"); t_pre = cycle; end
+    end
+    initial begin
+        rows[0] = 5; rows[1] = 5; rows[2] = 9;
+        #12 rst = 0;
+        for (k = 0; k < 3; k = k + 1) begin
+            req_row = rows[k]; req_valid = 1;              // hold the request...
+            @(posedge clk); #1;
+            while (!req_done) begin @(posedge clk); #1; end
+            req_valid = 0;                                 // ...until the RD is issued
+            @(posedge clk); #1;
+        end
+        $display("done"); $finish;
+    end
+endmodule`;
+function sMemctrl(){
+  return `<svg class="view" viewBox="0 0 640 150" role="img" aria-label="Memory controller pipeline">${DEFS}
+   ${B({x:10,y:46,w:96,h:56,t:'From ring',s:'64 B requests',go:'ring',lab:'Ring interconnect'})}
+   ${B({x:126,y:46,w:96,h:56,t:'Request queue',s:'≈ 64 entries'})}
+   ${B({x:242,y:46,w:96,h:56,t:'Address map',s:'bits → bank, row'})}
+   ${B({x:358,y:20,w:110,h:108,t:'Scheduler',s:'per-bank state'})}
+   ${B({x:488,y:46,w:60,h:56,t:'PHY'})}
+   ${B({x:568,y:46,w:62,h:56,t:'DIMMs',go:'dimm',lab:'Memory (DIMMs)'})}
+   <g class="deco"><path class="arr" d="M106 74 H124"/><path class="arr" d="M222 74 H240"/><path class="arr" d="M338 74 H356"/><path class="arr" d="M468 74 H486"/><path class="arr" d="M548 74 H566"/></g>
+   <text class="mono" x="413" y="144" text-anchor="middle" style="fill:var(--muted)">ACT · RD · WR · PRE · REF</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Where an address goes (example mapping, one 4 GiB space)</span>
+   <div class="row"><div class="field"><label for="mcA">Physical address</label><input type="text" id="mcA" value="0x00A4_0080" autocomplete="off"></div></div>
+   <div class="err" id="mcErr" hidden></div><div id="mcBits"></div><div class="readout" id="mcDec"></div></div>
+  <div class="tool"><span class="sec-h">Schedule 8 reads to DDR5</span>
+   <div class="row">${segUI('mcPat',[['stream','Same row'],['conflict','Same bank, new rows'],['banks','Different banks'],['pingpong','Two rows, alternating']],MC.pat)}</div>
+   <div class="row">${segUI('mcPol',[['fcfs','In order (FCFS)'],['frfcfs','Row hits first (FR-FCFS)']],MC.pol)}</div>
+   <div class="stats" id="mcStats"></div>
+   <div class="scroll-x" id="mcTl"></div>
+   <div class="row note" style="gap:14px"><span><b style="color:var(--copper)">A</b> ACT</span><span><b style="color:var(--tag)">R</b> RD</span><span><b style="color:var(--muted)">P</b> PRE</span><span>data: <b style="color:var(--off)">hit</b> · <b style="color:var(--tag)">miss</b> · <b style="color:var(--copper)">conflict</b></span><span>tRCD ${MC_T.tRCD} · tCL ${MC_T.tCL} · tRP ${MC_T.tRP} · tRAS ${MC_T.tRAS} ns</span></div>
+   <div class="scroll-x"><table class="ways" id="mcTab"></table></div></div>
+  <div class="tool"><span class="sec-h">Verilog · the state machine for one bank</span>${codeTabs('mcv',[['dram_bank_fsm.v',MC_V],['testbench',MC_TB]])}</div>`;
+}
+function initMemctrl(){
+  function dec(){
+    const a=parseNum($('#mcA').value),e=$('#mcErr');
+    if(a===null){e.hidden=false;e.textContent='Enter a 32-bit address, for example 0x00A4_0080.';return;}e.hidden=true;
+    const d=mcDecode(a);
+    $('#mcBits').innerHTML=bitsField(a,[['row · 14',14,'t'],['BG · 3',3,'i'],['bank · 2',2,'o'],['column · 6',6,'t2'],['ch',1,'i2'],['byte · 6',6,'o2']]);
+    const r=(k,v,n)=>`<div class="r"><span>${k}</span><span>${v}</span><span>${n}</span></div>`;
+    $('#mcDec').innerHTML=r('channel',d.ch?'B':'A','bit 6: neighbouring lines alternate channels')+r('bank group',d.bg,'bits 17:15')+r('bank',d.bank,'bits 14:13')+r('row',d.row,'bits 31:18 · opened by ACT')+r('column',d.col,'bits 12:7 · which 64 B in the 4 KiB row')+r('byte',d.off,'bits 5:0 · inside the 64 B line');
+  }
+  function sim(){
+    const res=mcSim(mcPattern(MC.pat),MC.pol);
+    const other=mcSim(mcPattern(MC.pat),MC.pol==='fcfs'?'frfcfs':'fcfs');
+    $('#mcStats').innerHTML=`<span><b>all 8 done</b>${res.total.toFixed(1)} ns</span><span><b>average latency</b>${res.avg.toFixed(1)} ns</span><span><b>row hits</b>${res.hits} of 8</span><span><b>other policy</b>${other.total.toFixed(1)} ns</span>`;
+    $('#mcTl').innerHTML=mcTimeline(res);
+    $('#mcTab').innerHTML='<tr><th>#</th><th>address</th><th>BG · bank</th><th>row</th><th>result</th><th>done at</th></tr>'+
+      res.reqs.map(r=>`<tr><td>${r.id}</td><td>${hx(r.addr)}</td><td>${r.bg} · ${r.bank}</td><td>${r.row}</td><td>${r.kind}</td><td>${r.done.toFixed(1)} ns</td></tr>`).join('');
+  }
+  $('#mcA').addEventListener('input',dec);
+  segInit('mcPat',v=>{MC.pat=v;sim();});segInit('mcPol',v=>{MC.pol=v;sim();});
+  codeTabsInit('mcv',[['',MC_V],['',MC_TB]]);
+  dec();sim();
+}
+
+/* ---------- Virtual memory (Sv32) ---------- */
+const VM_ROOT=0x00080;
+const VM_PT={};
+(function(){
+  const pte=(ppn,f)=>((ppn<<10)|f)>>>0, V=1,R=2,W=4,X=8,U=16,A=64,D=128;
+  const put=(tbl,idx,val)=>{VM_PT[(tbl*4096+idx*4)]=val;};
+  put(VM_ROOT,0x000,pte(0x00081,V)); put(VM_ROOT,0x001,pte(0x00082,V)); put(VM_ROOT,0x1FF,pte(0x00083,V));
+  put(VM_ROOT,0x200,pte(0x08000,V|R|W|X|A|D));
+  put(0x00081,0x010,pte(0x12345,V|R|X|U|A)); put(0x00081,0x011,pte(0x12346,V|R|X|U|A));
+  put(0x00082,0x002,pte(0x20A1F,V|R|W|U|A|D));
+  put(0x00083,0x3FF,pte(0x3C00F,V|R|W|U|A|D));
+})();
+const VM={tlb:[],clock:0,last:null};
+function vmFlags(p){return ['V','R','W','X','U','G','A','D'].filter((f,i)=>(p>>i)&1).join(' ')||'none';}
+function vmTranslate(va,acc){
+  va>>>=0;const vpn1=va>>>22,vpn0=(va>>>12)&0x3FF,off=va&0xFFF,steps=[];VM.clock++;
+  const need=acc==='store'?4:acc==='fetch'?8:2;
+  const tl=VM.tlb.find(e=>e.vpn===(va>>>12)||(e.mega&&e.vpn1===vpn1));
+  const finish=(ppn,flags,mega,lvl)=>{
+    if(!(flags&need))return {fault:`${acc==='store'?'Store':acc==='fetch'?'Instruction':'Load'} page fault: the page is not ${acc==='store'?'writable':acc==='fetch'?'executable':'readable'} (flags ${vmFlags(flags)}).`,steps};
+    const pa=mega?(ppn*4096+(va&0x3FFFFF)):(ppn*4096+off);return {pa,ppn,flags,mega,steps};};
+  if(tl){tl.t=VM.clock;steps.push({k:'TLB hit',t:`The TLB already holds this page: VPN ${hx(va>>>12).replace('0x0000_','0x')} → PPN ${tl.ppn.toString(16).toUpperCase()}. No memory accesses needed.`});const r=finish(tl.ppn,tl.flags,tl.mega);r.hit=true;r.mem=0;return r;}
+  steps.push({k:'TLB miss',t:'No TLB entry matches, so the hardware page-table walker reads the page table from memory.'});
+  const a1=VM_ROOT*4096+vpn1*4, p1=VM_PT[a1]||0;
+  steps.push({k:'Level 1',t:`Read PTE at satp.PPN × 4096 + VPN[1] × 4 = 0x${VM_ROOT.toString(16)}000 + 0x${(vpn1*4).toString(16)} = <b>${hx(a1)}</b> → ${p1?hx(p1):'0 (empty)'} · flags ${vmFlags(p1)}`});
+  if(!(p1&1))return {fault:'Page fault: level-1 PTE is not valid (V = 0). The OS gets an exception and decides what to do.',steps,mem:1};
+  if(p1&0xE){const ppn=p1>>>10;steps.push({k:'Megapage',t:`R/W/X bits are set at level 1, so this PTE is a leaf: a 4 MiB megapage. The walk stops early.`});
+    const r=finish(ppn,p1&0xFF,true);r.mem=1;if(!r.fault)vmInsert(va,ppn,p1&0xFF,true);return r;}
+  const t2=p1>>>10, a2=t2*4096+vpn0*4, p0=VM_PT[a2]||0;
+  steps.push({k:'Level 0',t:`Pointer to the next table (R = W = X = 0). Read PTE at 0x${t2.toString(16)}000 + VPN[0] × 4 = <b>${hx(a2)}</b> → ${p0?hx(p0):'0 (empty)'} · flags ${vmFlags(p0)}`});
+  if(!(p0&1))return {fault:'Page fault: the level-0 PTE is not valid. This page was never mapped, or the OS has swapped it out to disk.',steps,mem:2};
+  const r=finish(p0>>>10,p0&0xFF,false);r.mem=2;if(!r.fault)vmInsert(va,p0>>>10,p0&0xFF,false);return r;
+}
+function vmInsert(va,ppn,flags,mega){
+  if(VM.tlb.length>=4){let m=0;VM.tlb.forEach((e,i)=>{if(e.t<VM.tlb[m].t)m=i;});VM.tlb.splice(m,1);}
+  VM.tlb.push({vpn:va>>>12,vpn1:va>>>22,ppn,flags,mega,t:VM.clock});
+}
+function sVmem(){
+  return `<svg class="view" viewBox="0 0 640 170" role="img" aria-label="Sv32 two-level page table walk">${DEFS}
+   ${B({id:'v-va',x:10,y:20,w:120,h:50,t:'Virtual address',s:'what the program uses'})}
+   ${B({id:'v-tlb',x:160,y:20,w:110,h:50,t:'TLB',s:'4 entries here'})}
+   ${B({id:'v-satp',x:10,y:104,w:120,h:50,t:'satp register',s:'root table PPN'})}
+   ${B({id:'v-l1',x:160,y:104,w:120,h:50,t:'Level-1 table',s:'1,024 PTEs'})}
+   ${B({id:'v-l0',x:310,y:104,w:120,h:50,t:'Level-0 table',s:'1,024 PTEs'})}
+   ${B({id:'v-pg',x:470,y:62,w:150,h:50,t:'Physical page',s:'4 KiB or 4 MiB'})}
+   <g class="deco"><path class="arr" d="M130 45 H158"/><path class="arr d" d="M215 70 V102"/><path class="arr" d="M130 129 H158"/><path class="arr" d="M280 129 H308"/>
+   <path class="arr" d="M430 129 H450 V96 H468"/><path class="arr" d="M270 45 H450 V78 H468"/></g>
+   <text class="mono" x="370" y="40" text-anchor="middle" style="fill:var(--muted)">TLB hit: no memory access</text>
+   <text class="mono" x="220" y="94" style="fill:var(--muted)">miss: walk</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Translate an address (RISC-V Sv32)</span>
+   <div class="row"><div class="field"><label for="vmA">Virtual address</label><input type="text" id="vmA" value="0x0001_0A3C" autocomplete="off"></div>
+    <div class="field"><label for="vmAcc">Access</label><select id="vmAcc"><option value="load">load (lw)</option><option value="store">store (sw)</option><option value="fetch">instruction fetch</option></select></div>
+    <button class="btn pri" id="vmGo">Translate</button><button class="btn" id="vmFlush">Flush TLB</button></div>
+   <div class="row"><button class="btn" data-vm="0x00010A3C,fetch">Code page</button><button class="btn" data-vm="0x00402F10,store">Heap page</button><button class="btn" data-vm="0x7FFFFFF0,load">Stack</button><button class="btn" data-vm="0x80123456,load">Kernel megapage</button><button class="btn" data-vm="0x00010A3C,store">Store to code</button><button class="btn" data-vm="0x00500000,load">Unmapped</button></div>
+   <div class="err" id="vmErr" hidden></div><div id="vmBits"></div>
+   <div class="tracebox" id="vmOut"></div>
+   <span class="sec-h" style="margin-bottom:0">TLB contents</span><div class="scroll-x"><table class="ways" id="vmTlb"></table></div></div>`;
+}
+function initVmem(){
+  function tlb(){
+    $('#vmTlb').innerHTML='<tr><th>VPN</th><th>PPN</th><th>size</th><th>flags</th></tr>'+(VM.tlb.length?VM.tlb.map(e=>`<tr class="${VM.last&&VM.last===e.vpn?'hl':''}"><td>0x${(e.mega?e.vpn1<<10:e.vpn).toString(16).toUpperCase().padStart(5,'0')}</td><td>0x${e.ppn.toString(16).toUpperCase().padStart(5,'0')}</td><td>${e.mega?'4 MiB':'4 KiB'}</td><td>${vmFlags(e.flags)}</td></tr>`).join(''):'<tr><td colspan="4" class="note">Empty. Translate an address to fill it.</td></tr>');
+  }
+  function go(){
+    const va=parseNum($('#vmA').value),e=$('#vmErr');
+    if(va===null){e.hidden=false;e.textContent='Enter a 32-bit virtual address, for example 0x0001_0A3C.';return;}e.hidden=true;
+    $('#vmA').value=hx(va);
+    $('#vmBits').innerHTML=bitsField(va,[['VPN[1] · 10',10,'t'],['VPN[0] · 10',10,'i'],['page offset · 12',12,'o']]);
+    const r=vmTranslate(va,$('#vmAcc').value);VM.last=va>>>12;
+    ['v-va','v-tlb','v-satp','v-l1','v-l0','v-pg'].forEach(id=>$('#'+id).classList.remove('on'));
+    const lit=r.hit?['v-va','v-tlb','v-pg']:r.mega?['v-va','v-tlb','v-satp','v-l1','v-pg']:['v-va','v-tlb','v-satp','v-l1','v-l0','v-pg'];
+    (r.fault?lit.filter(x=>x!=='v-pg'&&(x!=='v-l0'||r.mem===2)):lit).forEach(id=>$('#'+id).classList.add('on'));
+    let h=r.steps.map(s=>`<div><b>${s.k}.</b> ${s.t}</div>`).join('');
+    h+=r.fault?`<div style="margin-top:6px;color:var(--copper);font-weight:600">${r.fault}</div>`:
+      `<div style="margin-top:6px"><b>Physical address: ${r.pa>0xFFFFFFFF?'0x'+r.pa.toString(16).toUpperCase().padStart(9,'0'):hx(r.pa)}</b> · ${r.mem} extra memory read${r.mem===1?'':'s'} for the translation${r.mem?', each of which may hit in the caches':''}. Sv32 physical addresses are 34 bits, so up to 16 GiB.</div>`;
+    $('#vmOut').innerHTML=h;annotate($('#vmOut'),'vmem',true);tlb();
+  }
+  $('#vmGo').onclick=go;$('#vmA').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+  $('#vmFlush').onclick=()=>{VM.tlb=[];tlb();};
+  stage.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{const [a,k]=b.dataset.vm.split(',');$('#vmA').value=a;$('#vmAcc').value=k;go();});
+  go();
+}
+
+/* ---------- Load miss trace (hierarchy) ---------- */
+const LOAD_TRACE=[
+ {k:'Ready',ids:[],t:'Press <b>Next</b> to follow <code>lw x5, 0(x10)</code> with x10 = <code>0x0002_4A40</code>, an address no cache holds yet. Cycle counts are for a 5 GHz core; 1 cycle = 0.2 ns.'},
+ {k:'Address',ids:['h-0'],t:'<b>Cycle 0.</b> The load/store unit adds the offset 0 to x10 and the TLB translates the virtual address to a physical one in parallel with the L1 lookup.'},
+ {k:'L1 miss',ids:['h-1'],t:'<b>≈ 5 cycles.</b> Bits 11:6 select L1 set 41. None of the 8 tags match: a miss. An MSHR records it, so later independent instructions keep running.'},
+ {k:'L2 miss',ids:['h-2'],t:'<b>≈ 14 cycles.</b> The private L2 is checked next. Another miss.'},
+ {k:'Ring · L3',ids:['h-3'],t:'<b>≈ 50 cycles.</b> The request goes onto the ring. A hash of the address picks one of the 8 L3 slices; the packet travels a few hops to it. The slice misses too, so it forwards the request to the memory controller stop.'},
+ {k:'DRAM',ids:['h-4'],t:'<b>≈ 400 cycles.</b> The memory controller decodes the address to a bank and row. The row is closed, so it sends ACT, waits tRCD, sends RD, waits tCL, and 64 bytes arrive over the channel in 16 beats. Most of the 80 ns is spent in the controller queue, the PHY and the DRAM timings.'},
+ {k:'Fill',ids:['h-0','h-1'],t:'<b>≈ 400 cycles total.</b> The line is written into L3, L2 and L1 on the way back, and the 4 requested bytes go into x5. Instructions waiting on x5 can now run. A 4-wide core could have finished about 1,600 instructions in that time, which is why out-of-order execution, prefetchers and big caches matter so much.'}
+];
+
+
+/* ================= PHASE 3: INTERCONNECT, I/O, DMA, STORAGE ================= */
+
+/* ---------- Ring ---------- */
+const RING_ORDER=['MC','C0','C1','C2','C3','IO','C7','C6','C5','C4'];
+const RING_D={MC:0,C0:180,C1:280,C2:380,C3:480,IO:660,C7:840,C6:940,C5:1040,C4:1140};
+function ringPt(d){d=((d%1320)+1320)%1320;
+  if(d<100)return [90,200-d]; if(d<560)return [90+(d-100),100]; if(d<760)return [550,100+(d-560)];
+  if(d<1220)return [550-(d-760),300]; return [90,300-(d-1220)];}
+function ringSlice(a){a>>>=0;let h=0;for(let s=6;s<32;s+=3)h^=(a>>>s)&7;return h;}
+function ringPath(from,to){
+  const i=RING_ORDER.indexOf(from),j=RING_ORDER.indexOf(to),n=RING_ORDER.length;
+  const cw=(j-i+n)%n, ccw=(i-j+n)%n;
+  return cw<=ccw?{hops:cw,dir:1}:{hops:ccw,dir:-1};
+}
+const RING={src:'C0',addr:'0x0002_4A40',miss:false,timer:null};
+function sRing(){
+  let s='';
+  [0,1,2,3].forEach(k=>{const x=[170,270,370,470][k];
+    s+=B({x:x-40,y:24,w:80,h:52,t:'Core '+k,s:'+ L2',go:'core',lab:'Core '+k});
+    s+=B({id:'rs'+k,x:x-36,y:112,w:72,h:34,t:'L3 slice '+k,go:'hierarchy',lab:'L3 slice '+k});
+    s+=`<path class="ln-ink" d="M${x} 76 V100 M${x} 100 V112"/>`;});
+  [4,5,6,7].forEach(k=>{const x=[170,270,370,470][k-4];
+    s+=B({x:x-40,y:324,w:80,h:52,t:'Core '+k,s:'+ L2',go:'core',lab:'Core '+k});
+    s+=B({id:'rs'+k,x:x-36,y:254,w:72,h:34,t:'L3 slice '+k,go:'hierarchy',lab:'L3 slice '+k});
+    s+=`<path class="ln-ink" d="M${x} 300 V324 M${x} 288 V300"/>`;});
+  s+=B({id:'rsMC',x:4,y:164,w:70,h:72,t:'Memory',s:'controller',go:'memctrl',lab:'Memory controller'});
+  s+=B({id:'rsIO',x:566,y:164,w:70,h:72,t:'System',s:'agent · I/O',go:'io',lab:'I/O and PCIe'});
+  let stops='';RING_ORDER.forEach(k=>{const [x,y]=ringPt(RING_D[k]);stops+=`<circle cx="${x}" cy="${y}" r="5" fill="var(--sheet)" stroke="var(--copper)" stroke-width="2"/>`;});
+  return `<svg class="view" viewBox="0 0 640 390" role="img" aria-label="Ring interconnect with 10 stops">${DEFS}
+   <rect x="90" y="100" width="460" height="200" rx="2" fill="none" stroke="var(--copper)" stroke-width="5" opacity=".35"/>
+   <rect x="90" y="100" width="460" height="200" rx="2" fill="none" stroke="var(--copper)" stroke-width="1.2"/>
+   <path class="ln-ink" d="M74 200 H90 M550 200 H566"/>
+   ${s}${stops}
+   <text class="mono" x="320" y="196" text-anchor="middle" style="fill:var(--muted)">bidirectional ring · 32 bytes per cycle each way</text>
+   <text class="mono" x="320" y="212" text-anchor="middle" style="fill:var(--muted)">10 stops · 1 cycle per hop</text>
+   <circle id="pkt" cx="-20" cy="-20" r="7" fill="var(--copper)" stroke="var(--sheet)" stroke-width="2"/>
+  </svg>
+  <div class="tool"><span class="sec-h">Send an L3 request around the ring</span>
+   <div class="row">
+    <div class="field"><label for="rgSrc">From</label><select id="rgSrc">${[0,1,2,3,4,5,6,7].map(k=>`<option value="C${k}" ${RING.src==='C'+k?'selected':''}>Core ${k}</option>`).join('')}</select></div>
+    <div class="field"><label for="rgA">Physical address</label><input type="text" id="rgA" value="${RING.addr}" autocomplete="off"></div>
+    <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rgMiss" ${RING.miss?'checked':''}> line is not in L3</label>
+    <button class="btn pri" id="rgGo">Send</button></div>
+   <div class="err" id="rgErr" hidden></div><div class="readout" id="rgOut"></div></div>
+  <div class="tool"><span class="sec-h">Cache coherence: two cores share one line (MESI)</span>
+   <div class="mesi-row">
+    <div class="mesi-card"><b>Core 0</b><span class="mesi" id="mS0">I</span><span class="note" id="mV0"></span>
+     <div class="row"><button class="btn" data-ms="0,r">Read</button><button class="btn" data-ms="0,w">Write</button><button class="btn" data-ms="0,e">Evict</button></div></div>
+    <div class="mesi-card"><b>L3 + snoop filter</b><span class="mesi" id="mSd" style="font-size:16px"></span><span class="note" id="mVd"></span></div>
+    <div class="mesi-card"><b>Core 5</b><span class="mesi" id="mS1">I</span><span class="note" id="mV1"></span>
+     <div class="row"><button class="btn" data-ms="1,r">Read</button><button class="btn" data-ms="1,w">Write</button><button class="btn" data-ms="1,e">Evict</button></div></div>
+   </div>
+   <div class="tracebox" id="mLog"></div><button class="btn" id="mReset" style="align-self:flex-start">Reset</button></div>`;
+}
+const MESI={s:['I','I'],v:[null,null],mem:100,log:[]};
+function mesiDo(c,op){
+  const o=1-c,S=MESI.s,n=['Core 0','Core 5'],msg=[];
+  const latest=()=>S[o]==='M'?MESI.v[o]:MESI.mem;
+  if(op==='r'){
+    if(S[c]!=='I')msg.push(`${n[c]} read: hit in its own cache (${S[c]}). No ring traffic.`);
+    else{
+      if(S[o]==='M'){msg.push(`${n[c]} read miss → request to the L3 slice. The snoop filter shows ${n[o]} holds the line Modified, so it sends a snoop. ${n[o]} returns the new value ${MESI.v[o]} and writes it back to L3; both end up Shared.`);MESI.mem=MESI.v[o];S[o]='S';S[c]='S';}
+      else if(S[o]==='E'){msg.push(`${n[c]} read miss → the snoop filter shows ${n[o]} has it Exclusive. ${n[o]} drops to Shared; data comes from L3. Both Shared.`);S[o]='S';S[c]='S';}
+      else if(S[o]==='S'){msg.push(`${n[c]} read miss → L3 supplies the data. Another core already shares it, so ${n[c]} gets Shared.`);S[c]='S';}
+      else{msg.push(`${n[c]} read miss → no other core has the line, so it arrives Exclusive. A later write needs no ring message.`);S[c]='E';}
+      MESI.v[c]=MESI.mem;}
+  }else if(op==='w'){
+    const nv=latest()+1;
+    if(S[c]==='M')msg.push(`${n[c]} write: already Modified, hit. Value ${nv}.`);
+    else if(S[c]==='E')msg.push(`${n[c]} write: Exclusive → Modified silently. No ring message: this is why E exists. Value ${nv}.`);
+    else if(S[c]==='S'){msg.push(`${n[c]} write to a Shared line → it sends an invalidate (upgrade) request. ${n[o]}'s copy becomes Invalid, then ${n[c]} becomes Modified. Value ${nv}.`);S[o]='I';MESI.v[o]=null;}
+    else{msg.push(`${n[c]} write miss → read-for-ownership request.${S[o]==='M'?` ${n[o]} hands over its Modified copy`:S[o]!=='I'?` ${n[o]}'s copy is invalidated`:' No other copies exist'}. ${n[c]} becomes Modified. Value ${nv}.`);S[o]='I';MESI.v[o]=null;}
+    S[c]='M';MESI.v[c]=nv;
+  }else{
+    if(S[c]==='I')msg.push(`${n[c]} has nothing to evict.`);
+    else if(S[c]==='M'){msg.push(`${n[c]} evicts a Modified line → writeback of ${MESI.v[c]} to L3.`);MESI.mem=MESI.v[c];}
+    else msg.push(`${n[c]} evicts a clean ${S[c]==='E'?'Exclusive':'Shared'} line: no data to write back, it just tells the snoop filter.`);
+    S[c]='I';MESI.v[c]=null;
+    if(S[o]==='S'&&op==='e'){/* remaining sharer stays S */}
+  }
+  MESI.log.unshift(...msg);MESI.log=MESI.log.slice(0,5);
+}
+function initRing(){
+  const stop=()=>{if(RING.timer){clearInterval(RING.timer);RING.timer=null;}};
+  function send(){
+    stop();const a=parseNum($('#rgA').value),e=$('#rgErr');
+    if(a===null){e.hidden=false;e.textContent='Enter a 32-bit address, for example 0x0002_4A40.';return;}e.hidden=true;
+    RING.src=$('#rgSrc').value;RING.addr=hx(a);RING.miss=$('#rgMiss').checked;$('#rgA').value=RING.addr;
+    const sl=ringSlice(a),dst='C'+sl,p=ringPath(RING.src,dst),pm=ringPath(dst,'MC');
+    for(let k=0;k<8;k++)$('#rs'+k).classList.toggle('on',k===sl);$('#rsMC').classList.toggle('on',RING.miss);
+    const l2=14,q=8,look=15,ring=p.hops*2;let tot=l2+q+look+ring;
+    const r=(k,v,n)=>`<div class="r"><span>${k}</span><span>${v}</span><span>${n||''}</span></div>`;
+    let h=r('slice',`L3 slice ${sl}`,'address hash: XOR of bits 31:6 in groups of 3')+
+      r('route',`${p.hops} hop${p.hops===1?'':'s'} ${p.dir>0?'clockwise':'anticlockwise'}`,'shortest way round')+
+      r('L1 + L2',l2+' cycles','both missed first')+r('clock cross',q+' cycles','into and out of the ring clock domain')+
+      r('ring',ring+' cycles',`${p.hops} there + ${p.hops} back`)+r('slice',look+' cycles','tag and data lookup');
+    if(RING.miss){const dr=350,mh=pm.hops*2;tot+=mh+dr;h+=r('to memory',mh+' cycles',`slice → memory controller, ${pm.hops} hop${pm.hops===1?'':'s'} each way`)+r('DRAM',dr+' cycles','≈ 70 ns: controller, ACT, RD');}
+    h+=`<div class="r res"><span>total</span><span>≈ ${tot} cycles</span><span>≈ ${(tot*0.2).toFixed(1)} ns at 5 GHz</span></div>`;
+    $('#rgOut').innerHTML=h;
+    const pkt=$('#pkt');const legs=[[RING.src,p]];if(RING.miss)legs.push([dst,pm]);
+    const path=[];legs.forEach(([from,pp])=>{const d0=RING_D[from];const to=RING_ORDER[(RING_ORDER.indexOf(from)+pp.dir*pp.hops+10)%10];
+      let d1=RING_D[to];if(pp.dir>0&&d1<d0)d1+=1320;if(pp.dir<0&&d1>d0)d1-=1320;const N=Math.max(1,Math.round(Math.abs(d1-d0)/12));for(let i=0;i<=N;i++)path.push(d0+(d1-d0)*i/N);});
+    const place=d=>{const [x,y]=ringPt(d);pkt.setAttribute('cx',x);pkt.setAttribute('cy',y);};
+    if(RM||!path.length){place(path[path.length-1]||0);return;}
+    let k=0;RING.timer=setInterval(()=>{if(!document.body.contains(pkt)){stop();return;}place(path[k]);if(++k>=path.length)stop();},28);
+  }
+  function mdraw(){
+    [0,1].forEach(c=>{const el=$('#mS'+c);el.textContent=MESI.s[c];el.dataset.st=MESI.s[c];
+      $('#mV'+c).textContent=MESI.s[c]==='I'?'no copy':`value ${MESI.v[c]} · ${{M:'Modified: only copy, dirty',E:'Exclusive: only copy, clean',S:'Shared: read-only copy'}[MESI.s[c]]}`;});
+    const sh=[0,1].filter(c=>MESI.s[c]!=='I').map(c=>c?'Core 5':'Core 0');
+    $('#mSd').textContent=sh.length?'held by '+sh.join(' and '):'no core holds it';
+    $('#mVd').textContent=`L3 copy: ${MESI.mem}${MESI.s.includes('M')?' (stale: a core has a newer value)':''}`;
+    const lg=$('#mLog');lg.innerHTML=MESI.log.length?MESI.log.map((m,i)=>`<div style="${i?'color:var(--muted)':''}">${esc(m)}</div>`).join(''):'Press Read or Write on either core. Try: Core 0 Read, Core 0 Write, Core 5 Read.';
+    annotate(lg,'ring',true);
+  }
+  stage.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{const [c,op]=b.dataset.ms.split(',');mesiDo(+c,op);mdraw();});
+  $('#mReset').onclick=()=>{MESI.s=['I','I'];MESI.v=[null,null];MESI.mem=100;MESI.log=[];mdraw();};
+  $('#rgGo').onclick=send;$('#rgA').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
+  mdraw();send();
+  return stop;
+}
+
+/* ---------- I/O and PCIe root complex ---------- */
+const IOMAP=[
+ [0x0n,0x7FFFFFFFn,'DRAM, low 2 GiB','memory controller → DIMMs','dram'],
+ [0x80000000n,0xBFFFFFFFn,'Nothing mapped','no device claims it: a read returns all ones (0xFFFF_FFFF)','none'],
+ [0xC0000000n,0xCFFFFFFFn,'PCIe configuration space (ECAM)','root complex → configuration request; address bits 27:12 name the bus, device and function','cfg'],
+ [0xD0000000n,0xDFFFFFFFn,'GPU BAR 1: graphics memory window','root complex → root port 1 (x16) → graphics card','gpu'],
+ [0xFE000000n,0xFE003FFFn,'NVMe SSD BAR 0: controller registers','root complex → root port 2 (x4) → SSD','nvme'],
+ [0xFEE00000n,0xFEEFFFFFn,'Interrupt message window','each write here is an interrupt message: interrupt controller → a core','msi'],
+ [0x100000000n,0x47FFFFFFFn,'DRAM above 4 GiB (14 GiB)','memory controller → DIMMs','dram']
+];
+const NVME_REGS={0x0:'CAP: controller capabilities',0x8:'VS: version',0x14:'CC: controller configuration (enable)',0x1C:'CSTS: controller status',0x28:'ASQ: admin submission queue base',0x1000:'SQ0 tail doorbell',0x1004:'CQ0 head doorbell',0x1008:'SQ1 tail doorbell',0x100C:'CQ1 head doorbell'};
+function parseBig(s){s=String(s).trim().replace(/_/g,'');try{if(/^0x[0-9a-f]+$/i.test(s))return BigInt(s);if(/^\d+$/.test(s))return BigInt(s);}catch(e){}return null;}
+const hxb=n=>'0x'+n.toString(16).toUpperCase().padStart(9,'0').replace(/^(.)(.{4})(.{4})$/,'$1_$2_$3');
+function sIo(){
+  return `<svg class="view" viewBox="0 0 640 330" role="img" aria-label="System agent: root complex, IOMMU and PCIe ports">${DEFS}
+   ${B({x:10,y:20,w:110,h:56,t:'Ring stop',s:'from the cores',go:'ring',lab:'Ring interconnect'})}
+   <rect x="150" y="12" width="300" height="306" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>
+   <text class="cap" x="160" y="30">System agent (on the CPU die)</text>
+   ${B({x:166,y:42,w:268,h:46,t:'Address decoder',s:'DRAM or a device? (try it below)'})}
+   ${B({x:166,y:104,w:268,h:56,t:'PCIe root complex',s:'turns loads and stores into packets',go:'pcie',lab:'PCIe link'})}
+   ${B({x:166,y:176,w:128,h:52,t:'IOMMU',s:'checks device addresses',go:'dma',lab:'DMA and the IOMMU'})}
+   ${B({x:306,y:176,w:128,h:52,t:'Interrupt ctrl',s:'MSI → a core'})}
+   ${B({x:166,y:244,w:84,h:62,t:'Port 1',s:'x16'})}${B({x:258,y:244,w:84,h:62,t:'Port 2',s:'x4'})}${B({x:350,y:244,w:84,h:62,t:'Chipset',s:'link x8'})}
+   ${B({x:490,y:20,w:140,h:56,t:'Memory controller',go:'memctrl',lab:'Memory controller'})}
+   ${B({x:490,y:116,w:140,h:52,t:'Graphics card',s:'PCIe 5.0 x16',note:'The graphics card comes in a later phase.'})}
+   ${B({x:490,y:186,w:140,h:52,t:'NVMe SSD',s:'PCIe 4.0 x4',go:'storage',lab:'Storage interfaces'})}
+   ${B({x:490,y:256,w:140,h:52,t:'Chipset',s:'USB, SATA, more PCIe',go:'chipset',lab:'Chipset'})}
+   <g class="deco"><path class="arr" d="M120 48 H164"/><path class="arr" d="M434 60 H488 V48"/><path class="arr" d="M300 88 V102"/>
+   <path class="arr" d="M208 160 V174"/><path class="arr" d="M208 228 V242"/><path class="arr" d="M300 160 V242"/><path class="arr" d="M392 160 V174"/><path class="arr" d="M392 228 V242"/>
+   <path class="arr" d="M208 306 V322 H470 V142 H488"/><path class="arr" d="M300 306 V316 H476 V212 H488"/><path class="arr" d="M434 282 H488"/></g>
+  </svg>
+  <div class="tool"><span class="sec-h">Where does a physical address go? (example map, 16 GiB system)</span>
+   <div class="row"><div class="field"><label for="ioA">Physical address</label><input type="text" id="ioA" value="0xFE00_1000" autocomplete="off" style="width:190px"></div><button class="btn pri" id="ioGo">Route</button></div>
+   <div class="row"><button class="btn" data-io="0x12345000">DRAM</button><button class="btn" data-io="0xFE001000">SSD doorbell</button><button class="btn" data-io="0xD0000000">GPU memory</button><button class="btn" data-io="0xFEE00000">Interrupt</button><button class="btn" data-io="0x123456000">Above 4 GiB</button><button class="btn" data-io="0x90000000">Unmapped hole</button></div>
+   <div class="err" id="ioErr" hidden></div><div class="tracebox" id="ioOut"></div>
+   <div class="scroll-x"><table class="ways" id="ioTab"></table></div>
+   <p class="note" style="margin:0">Device windows sit below 4 GiB, so 2 GiB of DRAM is moved above 4 GiB instead. That gap is why old 32-bit systems with 4 GB installed could only use about 3 GB.</p></div>`;
+}
+function initIo(){
+  function route(){
+    const a=parseBig($('#ioA').value),e=$('#ioErr');
+    if(a===null||a>0xFFFFFFFFFn){e.hidden=false;e.textContent='Enter a hex address up to 0xF_FFFF_FFFF, for example 0xFE00_1000.';return;}e.hidden=true;
+    const m=IOMAP.find(r=>a>=r[0]&&a<=r[1]);
+    $('#ioTab').innerHTML='<tr><th>from</th><th>to</th><th>what</th></tr>'+IOMAP.map(r=>`<tr class="${r===m?'hl':''}"><td>${hxb(r[0])}</td><td>${hxb(r[1])}</td><td>${r[2]}</td></tr>`).join('');
+    let h;
+    if(!m)h=`<b>${hxb(a)}</b> is beyond the end of this map. Nothing answers.`;
+    else{h=`<b>${hxb(a)}</b> → <b>${m[2]}</b>.<br>Path: ${m[3]}.`;
+      if(m[4]==='nvme'){const off=Number(a-m[0]);const reg=NVME_REGS[off];h+=`<br>Offset 0x${off.toString(16).toUpperCase()} inside the SSD's registers${reg?`: <b>${reg}</b>.`:'.'}`+(off===0x1000?' Writing a new tail index here tells the SSD new commands are waiting. The DMA level traces this.':'');
+        h+='<br>A store here becomes a 4-byte PCIe Memory Write packet. It is uncached: it must reach the device, not sit in L1.';}
+      if(m[4]==='dram')h+='<br>Normal cacheable memory: the access checks L1, L2 and L3 first.';
+      if(m[4]==='msi')h+='<br>Devices raise interrupts by writing a small message here, so an interrupt travels like any other DMA write.';
+      if(m[4]==='gpu')h+='<br>The CPU can write textures or commands straight into graphics memory through this window.';}
+    $('#ioOut').innerHTML=h;annotate($('#ioOut'),'io',true);
+  }
+  $('#ioGo').onclick=route;$('#ioA').addEventListener('keydown',e=>{if(e.key==='Enter')route();});
+  stage.querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{$('#ioA').value=b.dataset.io;route();});
+  route();
+}
+
+/* ---------- PCIe link ---------- */
+const PCIE_GEN={1:[2.5,'8b/10b',0.8,2003],2:[5,'8b/10b',0.8,2007],3:[8,'128b/130b',128/130,2010],4:[16,'128b/130b',128/130,2017],5:[32,'128b/130b',128/130,2019],6:[64,'PAM4 + FLIT',242/256,2022]};
+const PC={gen:'4',w:'4',addr:'0x2345_6000',size:'4096',mps:'256'};
+function sPcie(){
+  let lanes='';
+  for(let i=0;i<4;i++){const y=60+i*44;
+    lanes+=`<path class="w hi" d="M150 ${y} H490" style="stroke-width:1.6"/><path class="w hi" d="M150 ${y+5} H490" style="stroke-width:1.6"/><path class="arr" d="M300 ${y+2.5} H340" style="stroke:var(--copper)"/>`;
+    lanes+=`<path class="w" d="M150 ${y+16} H490" style="stroke-width:1.6"/><path class="w" d="M150 ${y+21} H490" style="stroke-width:1.6"/><path class="arr" d="M340 ${y+18.5} H300"/>`;
+    lanes+=`<text class="mono" x="498" y="${y+14}" style="fill:var(--muted)">lane ${i}</text>`;}
+  const layer=(x,lab)=>['Transaction','Data link','Physical'].map((n,i)=>`<rect class="fill-paper" x="${x}" y="${50+i*56}" width="130" height="48" stroke="var(--line)"/><text class="t" x="${x+65}" y="${70+i*56}" text-anchor="middle" style="font:600 12.5px var(--f-display)">${n}</text><text class="mono" x="${x+65}" y="${86+i*56}" text-anchor="middle" style="fill:var(--muted)">${['packets: read, write','sequence no. · LCRC · ACK','encode · scramble · serialise'][i]}</text>`).join('')+`<text class="cap" x="${x}" y="40">${lab}</text>`;
+  const fr=[['STP',4,'muted'],['Seq',2,'idx'],['Header',12,'tag'],['Data 0–4096 B',30,'off'],['LCRC',4,'idx']];let fx=150,fs='';
+  fr.forEach(([n,w,c])=>{const W=w*6.6;fs+=`<rect x="${fx}" y="276" width="${W}" height="26" fill="color-mix(in srgb,var(--${c==='muted'?'muted':c}) 26%,transparent)" stroke="var(--line)"/><text class="mono" x="${fx+W/2}" y="293" text-anchor="middle">${n}</text>`;fx+=W;});
+  return `<svg class="view" viewBox="0 0 640 330" role="img" aria-label="A PCIe x4 link: lanes, layers and packet framing">${DEFS}
+   ${layer(10,'Root port')}
+   <rect class="fill-paper" x="540" y="50" width="96" height="160" stroke="var(--line)"/><text class="t" x="588" y="120" text-anchor="middle" style="font:600 12.5px var(--f-display)">Endpoint</text><text class="mono" x="588" y="136" text-anchor="middle" style="fill:var(--muted)">SSD, GPU…</text>
+   ${lanes}
+   <text class="mono" x="320" y="44" text-anchor="middle" style="fill:var(--muted)">each lane = 2 differential pairs: transmit and receive</text>
+   <text class="cap" x="150" y="266">One packet on the wire</text>${fs}
+   <text class="mono" x="150" y="318" style="fill:var(--muted)">framing (physical) · sequence + LCRC (data link) · header + data (transaction)</text>
+  </svg>
+  <div class="tool"><span class="sec-h">Link bandwidth</span>
+   <div class="row"><div class="field"><label for="pcG">Generation</label><select id="pcG">${Object.keys(PCIE_GEN).map(g=>`<option value="${g}" ${g===PC.gen?'selected':''}>PCIe ${g}.0 (${PCIE_GEN[g][3]})</option>`).join('')}</select></div>
+    <div class="field"><label for="pcW">Lanes</label><select id="pcW">${['1','2','4','8','16'].map(w=>`<option value="${w}" ${w===PC.w?'selected':''}>x${w}</option>`).join('')}</select></div></div>
+   <div class="readout" id="pcOut"></div></div>
+  <div class="tool"><span class="sec-h">Build the packets for one DMA write</span>
+   <div class="row"><div class="field"><label for="pcA">Target address</label><input type="text" id="pcA" value="${PC.addr}" autocomplete="off"></div>
+    <div class="field"><label for="pcS">Bytes</label><select id="pcS">${['4','64','512','4096'].map(v=>`<option ${v===PC.size?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label for="pcM">Max payload</label><select id="pcM">${['128','256','512'].map(v=>`<option ${v===PC.mps?'selected':''}>${v}</option>`).join('')}</select></div></div>
+   <div class="err" id="pcErr" hidden></div>
+   <div class="scroll-x"><table class="ways" id="pcHdr"></table></div><div class="readout" id="pcTlp"></div></div>`;
+}
+function initPcie(){
+  function bw(){
+    PC.gen=$('#pcG').value;PC.w=$('#pcW').value;const [gt,enc,eff]=PCIE_GEN[PC.gen],w=+PC.w,lane=gt*eff/8,tot=lane*w;
+    const r=(k,v,n)=>`<div class="r"><span>${k}</span><span>${v}</span><span>${n||''}</span></div>`;
+    $('#pcOut').innerHTML=r('rate',gt+' GT/s','per lane, per direction')+r('encoding',enc,PC.gen<3?'10 bits sent for every 8 bits of data':PC.gen<6?'130 bits sent for every 128':'4 voltage levels, 2 bits per symbol, fixed 256-byte FLITs with FEC')+
+      r('per lane',lane.toFixed(2)+' GB/s','each direction')+`<div class="r res"><span>link</span><span>${tot.toFixed(tot<1?2:1)} GB/s</span><span>each direction, before packet overhead</span></div>`+
+      r('compare',(tot/0.6).toFixed(tot/0.6<10?1:0)+'× SATA III','SATA III tops out at 0.6 GB/s');
+  }
+  function tlp(){
+    const a=parseNum($('#pcA').value),e=$('#pcErr');PC.size=$('#pcS').value;PC.mps=$('#pcM').value;
+    if(a===null||(a&3)){e.hidden=false;e.textContent='Enter a 32-bit address that is a multiple of 4, for example 0x2345_6000.';return;}e.hidden=true;PC.addr=hx(a);
+    const size=+PC.size,mps=+PC.mps,pay=Math.min(size,mps),n=Math.ceil(size/mps),len=pay/4;
+    const dw0=((0x40<<24)|(len&0x3FF))>>>0,dw1=((0x0100<<16)|(0x00<<8)|((len===1?0:0xF)<<4)|0xF)>>>0,dw2=(a&~3)>>>0;
+    const rows=[['DW0','Fmt = 010, Type = 00000','Memory Write, 3-DW header, with data'],['DW0','Length = '+(len&0x3FF),len+' DWs = '+pay+' bytes in this packet'],['DW1','Requester ID = 0x0100','bus 1, device 0, function 0: the SSD'],['DW1','Tag = 0x00','writes need no reply, so the tag is unused'],['DW1',`Byte enables = ${len===1?'0':'F'} / F`,'which bytes of the last and first DW are valid'],['DW2','Address = '+hx(dw2),'where in memory this lands']];
+    $('#pcHdr').innerHTML='<tr><th>word</th><th>field</th><th>meaning</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+    const over=4+2+12+4,effi=pay/(pay+over);
+    const r=(k,v,n)=>`<div class="r"><span>${k}</span><span>${v}</span><span>${n||''}</span></div>`;
+    $('#pcTlp').innerHTML=r('header',`${hx(dw0)} ${hx(dw1)} ${hx(dw2)}`,'first packet')+r('packets',n,size>mps?`${size} B split at the ${mps} B max payload; each next address is +${mps}`:'fits in one')+
+      r('overhead',over+' B each','framing 4 + sequence 2 + header 12 + LCRC 4')+`<div class="r res"><span>efficiency</span><span>${(effi*100).toFixed(1)}%</span><span>of link bytes carry data</span></div>`;
+  }
+  ['pcG','pcW'].forEach(id=>$('#'+id).onchange=bw);
+  ['pcS','pcM'].forEach(id=>$('#'+id).onchange=tlp);$('#pcA').addEventListener('input',tlp);
+  bw();tlp();
+}
+
+/* ---------- DMA ---------- */
+const DMA_TRACE=[
+ {k:'Ready',ids:[],cpu:0,dma:0,t:'A program calls <code>read()</code> for 4 KiB of a file. Press <b>Next</b> to see how the data gets from the SSD into DRAM while the CPU copies almost nothing.'},
+ {k:'Command',ids:['d-core','d-sq'],cpu:64,dma:0,t:'<b>Build the command.</b> The NVMe driver writes a 64-byte command into the submission queue, an ordinary array in DRAM: opcode Read, starting block (LBA), length 8 blocks of 512 B, and a PRP pointer giving the buffer\'s address.'},
+ {k:'Doorbell',ids:['d-core','d-rc','d-link','d-db'],cpu:68,dma:0,t:'<b>Ring the doorbell.</b> The driver stores the new tail index to the SSD\'s doorbell register at BAR0 + 0x1000. It is an MMIO address, so the store skips the caches and leaves as a 4-byte PCIe Memory Write packet. This is the only time the CPU talks to the device.'},
+ {k:'Fetch',ids:['d-dma','d-link','d-iommu','d-mc','d-sq'],cpu:68,dma:64,t:'<b>Fetch the command by DMA.</b> The SSD\'s DMA engine sends a Memory Read for 64 bytes. The IOMMU translates the device\'s address (IOVA) to a physical address and checks the SSD may read it. The memory controller returns the data in a Completion packet.'},
+ {k:'Flash',ids:['d-dma','d-flash'],cpu:68,dma:64,t:'<b>Read flash.</b> The SSD\'s controller reads the pages from its flash chips, about 50–100 µs. Meanwhile the OS runs other threads: the CPU is free for roughly 250,000 cycles.'},
+ {k:'Data',ids:['d-dma','d-link','d-iommu','d-mc','d-buf'],cpu:68,dma:64+4096,t:'<b>Write the data by DMA.</b> The DMA engine sends 16 Memory Write packets of 256 bytes. Each passes through the IOMMU and lands in the buffer. Any stale cached copies of those lines are invalidated so the CPU will see the new data; some CPUs write it straight into L3.'},
+ {k:'Complete',ids:['d-dma','d-link','d-iommu','d-mc','d-cq'],cpu:68,dma:64+4096+16,t:'<b>Post a completion.</b> The SSD DMA-writes a 16-byte entry into the completion queue in DRAM: command ID and status "success".'},
+ {k:'Interrupt',ids:['d-dma','d-link','d-irq','d-core'],cpu:68,dma:64+4096+16+4,t:'<b>Interrupt.</b> The SSD writes a small message to the interrupt window (MSI-X). The interrupt controller turns it into an interrupt on one core.'},
+ {k:'Finish',ids:['d-core','d-cq','d-db'],cpu:68+16+4,dma:64+4096+16+4,t:'<b>Finish.</b> The driver reads the completion entry, writes the completion-queue head doorbell, and wakes the waiting program. The 4,096 bytes of data never passed through a CPU register.'}
+];
+const DMA_V=`// dma_engine.v: a minimal register-programmed copy engine
+// The CPU writes src, dst and len over MMIO, pulses start, and waits for done_irq.
+module dma_engine #(parameter AW = 16) (
+    input  wire          clk, rst,
+    input  wire          start,
+    input  wire [AW-1:0] src, dst,       // word addresses
+    input  wire [AW-1:0] len_words,
+    output reg           busy,
+    output reg           done_irq,       // one-cycle pulse when the copy finishes
+    // memory port: synchronous read (data valid one cycle after the address)
+    output reg  [AW-1:0] mem_addr,
+    output reg           mem_we,
+    output reg  [31:0]   mem_wdata,
+    input  wire [31:0]   mem_rdata
+);
+    localparam IDLE = 2'd0, RD_WAIT = 2'd1, WR = 2'd2, ADV = 2'd3;
+    reg [1:0]    state;
+    reg [AW-1:0] s, d, n;
+
+    always @(posedge clk) begin
+        mem_we   <= 1'b0;
+        done_irq <= 1'b0;
+        if (rst) begin
+            state <= IDLE; busy <= 1'b0;
+        end else case (state)
+            IDLE: if (start && len_words != 0) begin
+                s <= src; d <= dst; n <= len_words;
+                mem_addr <= src; busy <= 1'b1;
+                state <= RD_WAIT;
+            end
+            RD_WAIT: state <= WR;                        // memory is reading src
+            WR: begin                                    // write what was read
+                mem_addr <= d; mem_wdata <= mem_rdata; mem_we <= 1'b1;
+                state <= ADV;
+            end
+            ADV: if (n == 1) begin                       // last word written
+                busy <= 1'b0; done_irq <= 1'b1; state <= IDLE;
+            end else begin
+                s <= s + 1; d <= d + 1; n <= n - 1;
+                mem_addr <= s + 1; state <= RD_WAIT;
+            end
+        endcase
+    end
+endmodule`;
+const DMA_TB=`// tb_dma.v: copy 8 words from address 16 to address 128 and check them
+module tb_dma;
+    reg clk = 0, rst = 1, start = 0;
+    reg  [15:0] src = 16, dst = 128, len = 8;
+    wire busy, done_irq, mem_we;
+    wire [15:0] mem_addr; wire [31:0] mem_wdata;
+    reg  [31:0] mem [0:255];
+    reg  [31:0] mem_rdata;
+    integer i, errors = 0, cycles = 0;
+
+    dma_engine dut (.clk(clk), .rst(rst), .start(start), .src(src), .dst(dst),
+        .len_words(len), .busy(busy), .done_irq(done_irq), .mem_addr(mem_addr),
+        .mem_we(mem_we), .mem_wdata(mem_wdata), .mem_rdata(mem_rdata));
+
+    always #5 clk = ~clk;
+    always @(posedge clk) begin                       // simple synchronous RAM
+        if (mem_we) mem[mem_addr[7:0]] <= mem_wdata;
+        mem_rdata <= mem[mem_addr[7:0]];
+        if (busy) cycles = cycles + 1;
+    end
+    initial begin
+        for (i = 0; i < 256; i = i + 1) mem[i] = i * 3 + 1;
+        #12 rst = 0;
+        @(negedge clk) start = 1; @(negedge clk) start = 0;
+        @(posedge done_irq); @(posedge clk);
+        for (i = 0; i < 8; i = i + 1)
+            if (mem[128 + i] !== mem[16 + i]) errors = errors + 1;
+        $display("copied 8 words in %0d cycles, errors = %0d", cycles, errors);
+        $finish;
+    end
+endmodule`;
+const IOMMU={maps:[[0x00100000,0x234567000n,'data buffer, read/write'],[0x00200000,0x0080A0000n,'submission queue, read only'],[0x00201000,0x0080A1000n,'completion queue, write only']]};
+function sDma(){
+  return `<svg class="view" viewBox="0 0 640 330" role="img" aria-label="DMA path from an NVMe SSD into DRAM">${DEFS}
+   ${B({id:'d-core',x:10,y:16,w:120,h:52,t:'CPU core',s:'runs the driver',go:'core',lab:'Core'})}
+   ${B({id:'d-irq',x:10,y:84,w:120,h:44,t:'Interrupt ctrl'})}
+   <rect x="10" y="150" width="200" height="168" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/><text class="cap" x="20" y="166">DRAM</text>
+   ${B({id:'d-sq',x:20,y:176,w:180,h:38,t:'Submission queue',s:'64 B commands'})}
+   ${B({id:'d-cq',x:20,y:220,w:180,h:38,t:'Completion queue',s:'16 B entries'})}
+   ${B({id:'d-buf',x:20,y:264,w:180,h:44,t:'Data buffer',s:'4 KiB, the destination'})}
+   ${B({id:'d-mc',x:240,y:200,w:100,h:60,t:'Memory',s:'controller',go:'memctrl',lab:'Memory controller'})}
+   ${B({id:'d-rc',x:240,y:40,w:100,h:52,t:'Root complex',go:'io',lab:'I/O and PCIe'})}
+   ${B({id:'d-iommu',x:240,y:110,w:100,h:52,t:'IOMMU',s:'IOVA → physical'})}
+   ${B({id:'d-link',x:364,y:110,w:96,h:52,t:'PCIe x4',s:'packets',go:'pcie',lab:'PCIe link'})}
+   <rect x="484" y="16" width="146" height="302" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/><text class="cap" x="494" y="34">NVMe SSD</text>
+   ${B({id:'d-db',x:494,y:44,w:126,h:44,t:'Doorbell registers',s:'BAR0 + 0x1000'})}
+   ${B({id:'d-dma',x:494,y:110,w:126,h:60,t:'DMA engine',s:'bus master'})}
+   ${B({id:'d-flash',x:494,y:200,w:126,h:100,t:'Flash chips',s:'later phase'})}
+   <g class="deco"><path class="arr" d="M130 60 H238"/><path class="arr" d="M340 66 H470 V66 H492"/>
+   <path class="arr" d="M290 162 V198"/><path class="arr" d="M462 136 H342"/><path class="arr" d="M492 140 H462"/><path class="arr" d="M238 230 H202"/>
+   <path class="arr" d="M557 170 V198"/><path class="arr d" d="M240 130 H220 V106 H132"/><path class="arr" d="M70 84 V70"/></g>
+  </svg>
+  ${traceUI('dm','Follow a 4 KiB read from an NVMe SSD')}
+  <div class="stats" id="dmCount" style="margin-top:6px"></div>
+  <div class="tool"><span class="sec-h">The IOMMU: a page table for devices</span>
+   <div class="scroll-x"><table class="ways" id="imTab"></table></div>
+   <div class="row"><button class="btn" data-im="0x00100800">SSD writes data (IOVA 0x0010_0800)</button><button class="btn" data-im="0x00201000">SSD posts completion</button><button class="btn" data-im="0x00500000">Buggy SSD writes IOVA 0x0050_0000</button></div>
+   <div class="tracebox" id="imOut"></div></div>
+  <div class="tool"><span class="sec-h">Without DMA: programmed I/O</span>
+   <div class="readout"><div class="r"><span>DMA</span><span>CPU moves ≈ 90 B</span><span>command, 2 doorbells, completion entry</span></div><div class="r"><span>PIO</span><span>CPU moves 4,096 B</span><span>1,024 uncached 4-byte reads, ≈ 1 µs each ≈ 1 ms of CPU time</span></div></div>
+   <p class="note" style="margin:0">Before DMA, the CPU read every word from the device itself. For a fast SSD that would use a whole core just copying.</p></div>
+  <div class="tool"><span class="sec-h">Verilog · a minimal DMA engine</span>${codeTabs('dmv',[['dma_engine.v',DMA_V],['testbench',DMA_TB]])}</div>`;
+}
+function initDma(){
+  traceInit('dm',DMA_TRACE,'dma',i=>{const s=DMA_TRACE[i];$('#dmCount').innerHTML=`<span><b>bytes the CPU moved</b>${s.cpu}</span><span><b>bytes DMA moved</b>${s.dma.toLocaleString('en')}</span>`;});
+  function im(iova){
+    const pg=iova&~0xFFF,m=IOMMU.maps.find(x=>x[0]===pg);
+    $('#imTab').innerHTML='<tr><th>device</th><th>IOVA page</th><th>physical page</th><th>allowed</th></tr>'+IOMMU.maps.map(x=>`<tr class="${m===x?'hl':''}"><td>SSD 01:00.0</td><td>${hx(x[0])}</td><td>${hxb(x[1])}</td><td>${x[2]}</td></tr>`).join('');
+    const o=$('#imOut');
+    if(iova===null){o.innerHTML='Press a button to send a device write through the IOMMU.';return;}
+    if(m&&!/read only/.test(m[2]))o.innerHTML=`<b>Allowed.</b> IOVA ${hx(iova)} → physical ${hxb(m[1]+BigInt(iova&0xFFF))}. The write continues to the memory controller.`;
+    else o.innerHTML=`<b style="color:var(--copper)">Blocked.</b> The SSD has no mapping for IOVA ${hx(iova)}. The IOMMU drops the write and logs a fault for the OS. Without an IOMMU, this write would have landed in whatever memory sits at that physical address, perhaps the kernel.`;
+    annotate(o,'dma',true);
+  }
+  stage.querySelectorAll('[data-im]').forEach(b=>b.onclick=()=>im(parseNum(b.dataset.im)));
+  codeTabsInit('dmv',[['',DMA_V],['',DMA_TB]]);
+  im(null);
+}
+
+/* ---------- Chipset: then and now ---------- */
+const CS={era:'now'};
+function csThen(){
+  return `<svg class="view" viewBox="0 0 640 400" role="img" aria-label="2005 motherboard: northbridge and southbridge">${DEFS}
+   ${B({x:230,y:12,w:180,h:56,t:'CPU',s:'cores + caches only',note:'This CPU had no memory controller of its own.'})}
+   <path class="w hi" d="M320 68 V120" style="stroke-width:5"/><text class="mono" x="330" y="92">FSB · 64-bit · 800 MT/s · 6.4 GB/s</text>
+   ${B({x:210,y:120,w:220,h:70,t:'Northbridge (MCH)',s:'memory controller + graphics link',note:'Intel 945 "memory controller hub", 2005.'})}
+   ${B({x:20,y:126,w:130,h:58,t:'DDR2 DIMMs',s:'2 channels',note:'Memory hung off the northbridge.'})}
+   ${B({x:490,y:126,w:130,h:58,t:'Graphics card',s:'PCIe x16',note:'The graphics card comes in a later phase.'})}
+   <g class="deco"><path class="arr" d="M208 155 H152"/><path class="arr" d="M432 155 H488"/></g>
+   <path class="w" d="M320 190 V250" style="stroke-width:3"/><text class="mono" x="330" y="224">DMI · ≈ 1 GB/s each way</text>
+   ${B({x:210,y:250,w:220,h:70,t:'Southbridge (ICH)',s:'the slow I/O',note:'Intel ICH7 "I/O controller hub".'})}
+   ${['SATA ×4','PATA','USB 2.0','PCI slots','Audio','LPC → BIOS'].map((t,i)=>B({x:20+i*102,y:344,w:94,h:40,t,note:'Southbridge-era I/O.'})).join('')}
+   <g class="deco">${[67,169,271,373,475,577].map(x=>`<path class="ln-ink" d="M${x} 344 V332 H320 V320"/>`).join('')}</g>
+  </svg>`;
+}
+function csNow(){
+  return `<svg class="view" viewBox="0 0 640 400" role="img" aria-label="Current desktop: CPU with system agent, and one chipset">${DEFS}
+   <rect x="170" y="12" width="300" height="150" rx="4" fill="none" stroke="var(--line)" stroke-width="1.4"/><text class="cap" x="180" y="30">CPU package</text>
+   ${B({x:182,y:40,w:130,h:50,t:'Cores + L3',go:'die',lab:'Die floorplan'})}${B({x:322,y:40,w:136,h:50,t:'Memory controller',go:'memctrl',lab:'Memory controller'})}
+   ${B({x:182,y:100,w:276,h:50,t:'System agent (old northbridge)',s:'PCIe root complex · IOMMU · display',go:'io',lab:'I/O and PCIe'})}
+   ${B({x:500,y:24,w:126,h:52,t:'DDR5 DIMMs',go:'dimm',lab:'Memory (DIMMs)'})}
+   ${B({x:500,y:92,w:126,h:44,t:'Graphics card',s:'PCIe 5.0 x16',note:'The graphics card comes in a later phase.'})}
+   ${B({x:14,y:92,w:136,h:44,t:'NVMe SSD',s:'PCIe 4.0 x4',go:'storage',lab:'Storage interfaces'})}
+   <g class="deco"><path class="arr" d="M458 60 H498"/><path class="arr" d="M458 116 H498"/><path class="arr" d="M182 116 H152"/></g>
+   <path class="w hi" d="M320 150 V230" style="stroke-width:4"/><text class="mono" x="330" y="190">DMI 4.0 x8 · ≈ 16 GB/s each way</text>
+   <text class="mono" x="330" y="206" style="fill:var(--muted)">(AMD: PCIe 4.0 x4, ≈ 8 GB/s)</text>
+   ${B({x:210,y:230,w:220,h:70,t:'Chipset (PCH)',s:'the old southbridge',note:'The chipset is the remaining hub: it only multiplies slow ports.'})}
+   ${[['SATA ×4','storage'],['USB 3/4',''],['More PCIe','pcie'],['2nd M.2','storage'],['Wi-Fi · LAN',''],['Audio · SPI','']].map(([t,g],i)=>B({x:20+i*102,y:344,w:94,h:40,t,go:g||undefined,lab:g==='storage'?'Storage interfaces':g==='pcie'?'PCIe link':t,note:g?undefined:'Covered in a later phase.'})).join('')}
+   <g class="deco">${[67,169,271,373,475,577].map(x=>`<path class="ln-ink" d="M${x} 344 V320 H320 V300"/>`).join('')}</g>
+  </svg>`;
+}
+function sChipset(){
+  return `<div class="row" style="margin-bottom:8px">${segUI('csEra',[['then','2005: northbridge + southbridge'],['now','Today: system agent + chipset']],CS.era)}</div>
+   <div id="csSvg">${CS.era==='then'?csThen():csNow()}</div>
+   <div class="tool"><span class="sec-h">How the northbridge disappeared</span>
+    <div class="scroll-x"><table class="ways"><tr><th>year</th><th>change</th><th>effect</th></tr>
+     <tr><td>≤ 2002</td><td>Northbridge holds the memory controller and AGP graphics; southbridge holds slow I/O</td><td>every memory access crosses the FSB and the northbridge</td></tr>
+     <tr><td>2003</td><td>AMD Athlon 64 moves the memory controller onto the CPU</td><td>memory latency drops sharply; HyperTransport replaces the FSB</td></tr>
+     <tr${CS.era==='then'?' class="hl"':''}><td>2005</td><td>Intel 945: still FSB, northbridge (MCH) and southbridge (ICH)</td><td>the left-hand picture</td></tr>
+     <tr><td>2008</td><td>Intel Nehalem: memory controller on the CPU, QPI link</td><td>FSB retired</td></tr>
+     <tr${CS.era==='now'?' class="hl"':''}><td>2011</td><td>Intel Sandy Bridge, AMD Llano: graphics link and PCIe on the CPU too</td><td>northbridge gone; one chipset (PCH) remains</td></tr>
+     <tr><td>today</td><td>CPU lanes for GPU and first SSD; chipset fans out USB, SATA, extra PCIe</td><td>chipset devices share one CPU link</td></tr></table></div></div>`;
+}
+function initChipset(){segInit('csEra',v=>{CS.era=v;show('chipset');});}
+
+/* ---------- Storage interfaces ---------- */
+const ST={gb:'10'};
+const DRIVES=[['Hard disk (SATA)',0.2],['SATA SSD',0.55],['NVMe PCIe 3.0 x4',3.5],['NVMe PCIe 4.0 x4',7.0],['NVMe PCIe 5.0 x4',12.0]];
+function sStorage(){
+  return `<svg class="view" viewBox="0 0 640 260" role="img" aria-label="Two storage paths: SATA through the chipset, NVMe straight to the CPU">${DEFS}
+   <text class="cap" x="10" y="20">SATA SSD: through the chipset</text>
+   ${B({x:10,y:30,w:96,h:54,t:'SATA SSD',s:'or hard disk'})}
+   ${B({x:136,y:30,w:96,h:54,t:'SATA cable',s:'6 Gb/s'})}
+   ${B({x:262,y:30,w:110,h:54,t:'Chipset',s:'AHCI controller',go:'chipset',lab:'Chipset'})}
+   ${B({x:402,y:30,w:96,h:54,t:'DMI link',s:'shared'})}
+   ${B({x:528,y:30,w:102,h:54,t:'Root complex',go:'io',lab:'I/O and PCIe'})}
+   <text class="cap" x="10" y="130">NVMe SSD: straight to the CPU</text>
+   ${B({x:10,y:140,w:96,h:54,t:'NVMe SSD',s:'M.2, M key'})}
+   ${B({x:136,y:140,w:236,h:54,t:'PCIe 4.0 x4',s:'64 GT/s total · 4 lanes',go:'pcie',lab:'PCIe link'})}
+   ${B({x:402,y:140,w:96,h:54,t:'DMA',s:'writes to DRAM',go:'dma',lab:'DMA'})}
+   ${B({x:528,y:140,w:102,h:54,t:'Root complex',go:'io',lab:'I/O and PCIe'})}
+   ${B({x:528,y:212,w:102,h:40,t:'DRAM',go:'dimm',lab:'Memory (DIMMs)'})}
+   <g class="deco"><path class="arr" d="M106 57 H134"/><path class="arr" d="M232 57 H260"/><path class="arr" d="M372 57 H400"/><path class="arr" d="M498 57 H526"/>
+   <path class="arr" d="M106 167 H134"/><path class="arr" d="M372 167 H400"/><path class="arr" d="M498 167 H526"/><path class="arr" d="M579 194 V210"/><path class="arr" d="M630 84 V110 H636 V232 H632" style="marker-end:url(#ah)"/></g>
+  </svg>
+  <div class="tool"><span class="sec-h">SATA with AHCI versus NVMe</span><div class="scroll-x"><table class="ways">
+   <tr><th></th><th>SATA SSD (AHCI)</th><th>NVMe SSD</th></tr>
+   <tr><td>connects to</td><td>a chipset SATA port</td><td>CPU PCIe lanes (or chipset lanes)</td></tr>
+   <tr><td>link</td><td>6 Gb/s, 8b/10b encoding</td><td>PCIe 4.0 x4, 128b/130b</td></tr>
+   <tr><td>top speed</td><td>≈ 0.6 GB/s</td><td>≈ 7.9 GB/s</td></tr>
+   <tr><td>command queues</td><td>1</td><td>up to 65,535</td></tr>
+   <tr><td>commands per queue</td><td>32</td><td>up to 65,536</td></tr>
+   <tr><td>per-command register access</td><td>several slow uncached reads</td><td>one doorbell write, no reads</td></tr>
+   <tr><td>random 4 KiB reads</td><td>≈ 100,000 per second</td><td>≈ 1,000,000 per second</td></tr>
+   <tr><td>designed for</td><td>spinning hard disks (2004)</td><td>flash, many cores (2011)</td></tr></table></div>
+   <p class="note" style="margin:0">An M.2 slot is only a connector. Depending on the board and the drive it carries SATA or PCIe; the drive's notch (B or M key) hints which.</p></div>
+  <div class="tool"><span class="sec-h">Copy a file (sequential read, typical drives)</span>
+   <div class="row">${segUI('stGb',[['1','1 GB'],['10','10 GB'],['50','50 GB']],ST.gb)}</div><div id="stBars"></div></div>`;
+}
+function initStorage(){
+  function bars(){
+    const gb=+ST.gb,max=gb/DRIVES[0][1];let s='';
+    DRIVES.forEach(([n,r],i)=>{const t=gb/r,w=Math.max(3,t/max*380),y=10+i*34;
+      s+=`<text class="lbl" x="170" y="${y+17}" text-anchor="end">${n}</text><rect x="180" y="${y+2}" width="${w}" height="22" rx="2" fill="var(--${i<2?'line':'copper'})" opacity="${0.45+i*0.12}"/><text class="mono" x="${186+w}" y="${y+17}">${t<10?t.toFixed(1):Math.round(t)} s</text>`;});
+    $('#stBars').innerHTML=`<svg class="view" viewBox="0 0 640 184" role="img" aria-label="File copy times">${s}</svg>`;
+  }
+  segInit('stGb',v=>{ST.gb=v;bars();});bars();
+}
 
 /* ================= GLOSSARY ================= */
 const GL=[
@@ -1074,7 +2035,74 @@ const GL=[
  {t:'KiB',e:'kibibyte = 1,024 bytes',inl:0},{t:'MiB',e:'mebibyte = 1,048,576 bytes',inl:0},{t:'GiB',e:'gibibyte ≈ 1.07 billion bytes',inl:0},
  {t:'GHz',e:'gigahertz = a billion cycles per second',inl:0},
  {t:'ns',e:'nanosecond = a billionth of a second',inl:0},{t:'ps',e:'picosecond = a trillionth of a second',inl:0},
- {t:'µm',e:'micrometre = a millionth of a metre',inl:0},{t:'nm',e:'nanometre = a billionth of a metre',inl:0}
+ {t:'µm',e:'micrometre = a millionth of a metre',inl:0},{t:'nm',e:'nanometre = a billionth of a metre',inl:0},
+ {t:'FSB',e:'front-side bus',d:'the shared bus that linked the CPU to the northbridge'},
+ {t:'MCH',e:'memory controller hub',d:'Intel\'s name for the northbridge'},{t:'ICH',e:'I/O controller hub',d:'Intel\'s name for the southbridge'},
+ {t:'PCH',e:'Platform Controller Hub',d:'Intel\'s name for today\'s chipset'},
+ {t:'DMI',e:'Direct Media Interface',d:'Intel\'s CPU-to-chipset link, PCIe underneath'},
+ {t:'AHCI',e:'Advanced Host Controller Interface',d:'the register interface for SATA controllers'},
+ {t:'NCQ',e:'Native Command Queuing',d:'lets a SATA drive hold 32 commands and reorder them'},
+ {t:'AGP',e:'Accelerated Graphics Port',d:'the graphics slot before PCIe'},{t:'PCI',e:'Peripheral Component Interconnect',d:'the parallel expansion bus PCIe replaced'},
+ {t:'PATA',e:'Parallel ATA',d:'the ribbon-cable drive interface before SATA'},{t:'LPC',e:'Low Pin Count bus',d:'a slow bus for firmware and legacy devices'},
+ {t:'SPI',e:'Serial Peripheral Interface',d:'a simple serial bus, used for the firmware flash chip'},
+ {t:'BIOS',e:'Basic Input/Output System',d:'the firmware that starts the computer'},{t:'UEFI',e:'Unified Extensible Firmware Interface',d:'the modern replacement for BIOS'},
+ {t:'USB',e:'Universal Serial Bus'},{t:'xHCI',e:'eXtensible Host Controller Interface',d:'the USB controller standard'},
+ {t:'MAC',e:'media access controller',d:'the digital half of a network port'},{t:'HD',e:'high definition'},{t:'LAN',e:'local area network'},
+ {t:'TLP',e:'transaction layer packet',d:'a PCIe read, write or completion'},
+ {t:'LCRC',e:'link cyclic redundancy check',d:'a checksum that detects corrupted PCIe packets'},
+ {t:'ACK',e:'acknowledge'},{t:'NAK',e:'negative acknowledge',d:'asks the sender to replay a packet'},
+ {t:'STP',e:'start of TLP',d:'the framing token before each PCIe packet'},
+ {t:'DW',e:'doubleword = 4 bytes',d:'the unit PCIe counts lengths in'},
+ {t:'GT/s',e:'gigatransfers per second',d:'billions of symbols sent per second on one lane'},
+ {t:'MT/s',e:'megatransfers per second',d:'millions of data transfers per second'},
+ {t:'PAM4',e:'4-level pulse amplitude modulation',d:'sends 2 bits per symbol using four voltages'},
+ {t:'FLIT',e:'flow control unit',d:'a fixed-size 256-byte block used by PCIe 6.0'},
+ {t:'FEC',e:'forward error correction',d:'extra bits that let the receiver fix errors itself'},
+ {t:'LTSSM',e:'Link Training and Status State Machine',d:'brings a PCIe link up at power-on'},
+ {t:'ECAM',e:'Enhanced Configuration Access Mechanism',d:'an address window for PCIe configuration registers'},
+ {t:'BAR0',e:'base address register 0',d:'a device\'s first MMIO window'},
+ {t:'BAR',e:'base address register',d:'tells the system where a device\'s registers appear in memory'},
+ {t:'MMIO',e:'memory-mapped I/O',d:'device registers that appear at physical addresses'},
+ {t:'PIO',e:'programmed I/O',d:'the CPU copies device data itself, word by word'},
+ {t:'MSI-X',e:'Message Signaled Interrupts, extended',d:'a device raises an interrupt by writing a message to memory'},
+ {t:'MSI',e:'Message Signaled Interrupt',d:'an interrupt sent as a memory write'},
+ {t:'IOVA',e:'I/O virtual address',d:'the address a device uses, translated by the IOMMU'},
+ {t:'IOTLB',e:'I/O translation lookaside buffer',d:'the IOMMU\'s cache of translations'},
+ {t:'LBA',e:'logical block address',d:'the number of a 512 B or 4 KiB block on a drive'},
+ {t:'PRP',e:'Physical Region Page',d:'an NVMe pointer to a buffer in memory'},
+ {t:'SGL',e:'scatter-gather list',d:'a list of buffer pieces for one transfer'},
+ {t:'DDIO',e:'Data Direct I/O',d:'Intel feature that puts DMA writes straight into L3'},
+ {t:'ID',e:'identifier',inl:0},{t:'OS',e:'operating system'},
+ {t:'ACT',e:'activate',d:'DRAM command that opens a row into the row buffer'},
+ {t:'RD',e:'read',d:'DRAM command that reads columns from the open row'},
+ {t:'WR',e:'write',d:'DRAM command that writes columns into the open row'},
+ {t:'PRE',e:'precharge',d:'DRAM command that closes the open row'},
+ {t:'REF',e:'refresh',d:'DRAM command that recharges a batch of rows'},
+ {t:'BG',e:'bank group'},
+ {t:'BL16',e:'burst length 16',d:'each read or write moves 16 transfers'},
+ {t:'tRAS',e:'row active time',d:'minimum time a row stays open before PRE'},
+ {t:'tRTP',e:'read-to-precharge time'},{t:'tRFC',e:'refresh cycle time',d:'how long one REF keeps banks busy'},
+ {t:'tREFI',e:'refresh interval',d:'average time between REF commands'},
+ {t:'tRRD',e:'ACT-to-ACT delay between banks'},{t:'tFAW',e:'four-activate window',d:'at most 4 ACTs in this time'},
+ {t:'tCCD_S',e:'column-to-column delay, different bank group'},{t:'tCCD_L',e:'column-to-column delay, same bank group'},
+ {t:'tWTR',e:'write-to-read turnaround'},{t:'tRTW',e:'read-to-write turnaround'},
+ {t:'RFM',e:'refresh management',d:'extra refreshes to protect rows next to busy ones'},
+ {t:'FCFS',e:'first come, first served'},{t:'FR-FCFS',e:'first ready, first come first served',d:'row hits go first, then oldest'},
+ {t:'ECC',e:'error-correcting code',d:'extra bits that detect and fix flipped bits'},
+ {t:'PMIC',e:'power management integrated circuit',d:'makes the stick\'s supply voltages'},
+ {t:'SPD',e:'serial presence detect',d:'a small chip describing the stick\'s size and timings'},
+ {t:'2DPC',e:'two DIMMs per channel'},
+ {t:'VDD',e:'supply voltage'},
+ {t:'PTE',e:'page table entry'},{t:'VPN',e:'virtual page number'},{t:'PPN',e:'physical page number'},
+ {t:'satp',e:'supervisor address translation and protection register',d:'points to the current page table'},
+ {t:'ASID',e:'address space identifier',d:'tags TLB entries with the process they belong to'},
+ {t:'VA',e:'virtual address'},{t:'PA',e:'physical address'},
+ {t:'Sv32',e:'RISC-V 32-bit paged virtual memory, 2 levels'},{t:'Sv39',e:'RISC-V 39-bit virtual memory, 3 levels'},{t:'Sv48',e:'RISC-V 48-bit virtual memory, 4 levels'},
+ {t:'MESIF',e:'MESI plus Forward',d:'Intel\'s variant: one sharer forwards data'},{t:'MOESI',e:'MESI plus Owned',d:'AMD\'s variant: a dirty line can be shared'},
+ {t:'MHz',e:'megahertz = a million cycles per second',inl:0},
+ {t:'GB/s',e:'gigabytes per second',inl:0},{t:'MB/s',e:'megabytes per second',inl:0},{t:'Gb/s',e:'gigabits per second',inl:0},
+ {t:'GB',e:'gigabyte = a billion bytes',inl:0},{t:'MB',e:'megabyte = a million bytes',inl:0},{t:'Gb',e:'gigabit = a billion bits',inl:0},
+ {t:'µs',e:'microsecond = a millionth of a second',inl:0},{t:'fF',e:'femtofarad = 10⁻¹⁵ farad',inl:0},{t:'mV',e:'millivolt',inl:0}
 ];
 const GL_TERMS=[...new Set(GL.map(g=>g.t))].sort((a,b)=>b.length-a.length);
 const GL_RE=new RegExp('(?<![A-Za-z0-9_.\\-])('+GL_TERMS.map(t=>t.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|')+')(s?)(?![A-Za-z0-9_])','g');
@@ -1106,17 +2134,17 @@ function annotate(root,lv,inline){
 const LEVELS={
  tower:{name:'Desktop tower',parent:null,scale:'≈ 45 cm tall · mid-tower ATX case',stage:sTower,
   tiers:{
-   intro:`<p>This is a desktop PC with its side panel removed. Every part does one of three jobs: <strong>compute</strong> (the CPU and graphics card), <strong>remember</strong> (memory and storage), or <strong>support</strong> (power, cooling and the case).</p><p>It follows an idea from the 1940s called the von Neumann model: a processor fetches instructions and data from memory, works on them, and writes the results back.</p><ul><li><strong>CPU</strong> runs the program, billions of instructions per second.</li><li><strong>DRAM</strong> holds the running program and its data. It forgets everything when power is off.</li><li><strong>SSD</strong> keeps files when power is off, but is about 1,000× slower than DRAM.</li><li><strong>GPU</strong> runs thousands of simple calculations in parallel, mainly for graphics and AI.</li><li><strong>PSU</strong> turns wall AC into 12 V, 5 V and 3.3 V DC.</li></ul><p>The motherboard connects all of these. Click it to go inside.</p>`,
+   intro:`<p>This is a desktop PC with its side panel removed. Every part does one of three jobs: <strong>compute</strong> (the CPU and graphics card), <strong>remember</strong> (memory and storage), or <strong>support</strong> (power, cooling and the case).</p><p>It follows an idea from the 1940s called the von Neumann model: a processor fetches instructions and data from memory, works on them, and writes the results back.</p><ul><li><strong>CPU</strong> runs the program, billions of instructions per second.</li><li><strong>DRAM</strong> holds the running program and its data. It forgets everything when power is off.</li><li><strong>SSD</strong> keeps files when power is off, but is about 1,000× slower than DRAM.</li><li><strong>GPU</strong> runs thousands of simple calculations in parallel, mainly for graphics and AI.</li><li><strong>PSU</strong> turns wall AC into 12 V, 5 V and 3.3 V DC.</li></ul><p>The motherboard connects all of these. Click it, the memory or the storage to go inside.</p>`,
    eng:`<p>Power and bandwidth set the layout. The CPU draws 65–250 W from a VRM next to the socket, fed by the PSU's 12 V EPS connector. The CPU connects directly to DRAM (two DDR5 channels), to the GPU (PCIe x16) and to the first NVMe drive (PCIe x4). Other I/O hangs off the chipset, which shares one narrower link to the CPU.</p><p>Airflow runs front to back and bottom to top, so the CPU cooler and GPU sit in the main air path.</p>`},
   specs:[['Form factor','ATX mid-tower'],['Typical CPU power','65–250 W'],['PSU rating','650–1000 W'],['Main rails','12 V, 5 V, 3.3 V']],
-  inside:[{go:'motherboard',t:'Motherboard'},{s:'Memory (DIMMs)',p:'Phase 2'},{s:'Graphics card',p:'later'},{s:'Storage',p:'later'},{s:'Power supply',p:'later'}]},
+  inside:[{go:'motherboard',t:'Motherboard'},{go:'dimm',t:'Memory (DIMMs)'},{go:'storage',t:'Storage interfaces'},{s:'Graphics card',p:'later'},{s:'Power supply',p:'later'}]},
 
  motherboard:{name:'Motherboard',parent:'tower',scale:'305 × 244 mm · ATX standard',stage:sBoard,
   tiers:{
-   intro:`<p>The motherboard is a printed circuit board: 6–10 layers of copper separated by fibreglass. Thin copper lines called <strong>traces</strong> carry signals between parts, and tiny plated holes called <strong>vias</strong> let signals hop between layers.</p><ul><li><strong>CPU socket</strong>: holds the processor.</li><li><strong>DIMM slots</strong>: memory sticks, wired straight to the CPU's memory controller.</li><li><strong>PCIe x16</strong>: the graphics card's slot, 16 lanes direct to the CPU.</li><li><strong>VRM</strong>: converts 12 V down to about 1 V for the CPU.</li><li><strong>Chipset</strong>: adds extra USB, SATA and PCIe ports.</li></ul><p>At GHz speeds a trace behaves like a transmission line, so fast signals run as carefully routed pairs. Click the CPU socket to continue.</p>`,
+   intro:`<p>The motherboard is a printed circuit board: 6–10 layers of copper separated by fibreglass. Thin copper lines called <strong>traces</strong> carry signals between parts, and tiny plated holes called <strong>vias</strong> let signals hop between layers.</p><ul><li><strong>CPU socket</strong>: holds the processor.</li><li><strong>DIMM slots</strong>: memory sticks, wired straight to the CPU's memory controller.</li><li><strong>PCIe x16</strong>: the graphics card's slot, 16 lanes direct to the CPU.</li><li><strong>VRM</strong>: converts 12 V down to about 1 V for the CPU.</li><li><strong>Chipset</strong>: adds extra USB, SATA and PCIe ports.</li></ul><p>At GHz speeds a trace behaves like a transmission line, so fast signals run as carefully routed pairs. Click the CPU socket, the memory slots, the chipset, a PCIe slot or the storage connectors.</p>`,
    eng:`<p>The VRM is a multiphase buck converter: 8–20 interleaved phases switching at a few hundred kHz, together delivering 150–300 A at about 1.0–1.4 V. The CPU requests its voltage over a serial bus (SVID on Intel, SVI3 on AMD) and changes it continuously with load.</p><p>DDR5 routes are length-matched to fractions of a millimetre. Each DIMM has two independent 32-bit subchannels. In an LGA socket the spring contacts belong to the board and the CPU has flat pads, which moves the fragile pins off the expensive part.</p>`},
   specs:[['PCB layers','6–10'],['Socket contacts','≈ 1,700 (LGA)'],['Memory channels','2 × DDR5'],['CPU PCIe lanes','≈ 20–28']],
-  inside:[{go:'package',t:'CPU socket and package'},{s:'DIMM slots',p:'Phase 2'},{s:'PCIe and chipset',p:'Phase 3'},{s:'VRM',p:'later'}]},
+  inside:[{go:'package',t:'CPU socket and package'},{go:'dimm',t:'Memory slots (DIMMs)'},{go:'chipset',t:'Chipset, then and now'},{go:'storage',t:'Storage: SATA and M.2'},{go:'pcie',t:'PCIe slots'},{s:'VRM',p:'later'}]},
 
  package:{name:'CPU package',parent:'motherboard',scale:'≈ 40 × 40 mm package · die ≈ 12 × 12 mm',stage:sPackage,
   tiers:{
@@ -1127,17 +2155,17 @@ const LEVELS={
 
  die:{name:'Die floorplan',parent:'package',scale:'≈ 150 mm² of silicon · billions of transistors',stage:sDie,
   tiers:{
-   intro:`<p>This is a map of the silicon chip, showing which area does what.</p><ul><li><strong>8 cores</strong>: each is a complete processor that can run its own program.</li><li><strong>Shared L3 cache</strong>: fast memory on the chip, shared by all cores.</li><li><strong>Memory controller</strong>: turns requests into commands for the RAM sticks.</li><li><strong>I/O</strong>: PCIe links to the graphics card, SSD and chipset.</li></ul><p>Because the cores share the L3, data one core loaded can be found by another without going to DRAM. A <strong>ring interconnect</strong> (the copper loop) links cores, L3 slices, the memory controller and I/O; requests move one stop per clock.</p><p>Click a core to see inside it, or the L3 to see how on-chip memory is organised.</p>`,
-   eng:`<p>The L3 is split into slices. A hash of the physical address picks the slice, which spreads traffic evenly around the ring. Coherence across the cores' private L1/L2 caches is tracked by snoop filters or a directory beside the L3.</p><p>Each core usually has its own clock and voltage domain; the ring and L3 (the "uncore") run on another. The DDR and PCIe PHYs sit on the die edge because they need many bumps and isolation from digital noise. Larger designs replace the ring with a 2D mesh.</p><p><strong>DMA (not drawn yet).</strong> The CPU does not copy every byte that moves between devices and memory. NVMe SSDs, network cards and the GPU contain their own DMA engines and write to or read from DRAM directly over PCIe (bus mastering). The I/O block's IOMMU translates and restricts the addresses they use, and their writes are kept coherent with the caches. Some server CPUs add on-die copy engines, such as Intel's Data Streaming Accelerator. DMA will appear with the interconnect and I/O phase.</p>`},
+   intro:`<p>This is a map of the silicon chip, showing which area does what.</p><ul><li><strong>8 cores</strong>: each is a complete processor that can run its own program.</li><li><strong>Shared L3 cache</strong>: fast memory on the chip, shared by all cores.</li><li><strong>Memory controller</strong>: turns requests into commands for the RAM sticks.</li><li><strong>I/O</strong>: PCIe links to the graphics card, SSD and chipset.</li></ul><p>Because the cores share the L3, data one core loaded can be found by another without going to DRAM. A <strong>ring interconnect</strong> (the copper loop) links cores, L3 slices, the memory controller and I/O; requests move one stop per clock.</p><p>Click a core, the L3, the ring, the memory controller or the I/O block to go inside.</p>`,
+   eng:`<p>The L3 is split into slices. A hash of the physical address picks the slice, which spreads traffic evenly around the ring. Coherence across the cores' private L1/L2 caches is tracked by snoop filters or a directory beside the L3.</p><p>Each core usually has its own clock and voltage domain; the ring and L3 (the "uncore") run on another. The DDR and PCIe PHYs sit on the die edge because they need many bumps and isolation from digital noise. Larger designs replace the ring with a 2D mesh.</p><p><strong>DMA.</strong> The CPU does not copy every byte that moves between devices and memory. NVMe SSDs, network cards and the GPU contain their own DMA engines and read or write DRAM directly over PCIe. The I/O block's IOMMU translates and restricts the addresses they use, and their writes are kept coherent with the caches. Open the I/O block to follow an SSD read step by step.</p>`},
   specs:[['Cores','8'],['L3','32 MiB, 8 slices'],['Interconnect','bidirectional ring'],['Clock','up to ≈ 5 GHz'],['One cycle','≈ 0.2 ns']],
-  inside:[{go:'core',t:'Core'},{go:'hierarchy',t:'Memory hierarchy (L3, memory controller)'},{s:'Ring, I/O and DMA',p:'Phase 3'}]},
+  inside:[{go:'core',t:'Core'},{go:'hierarchy',t:'Memory hierarchy'},{go:'memctrl',t:'Memory controller'},{go:'ring',t:'Ring interconnect and coherence'},{go:'io',t:'I/O, PCIe and DMA'}]},
 
  core:{name:'One core',parent:'die',scale:'≈ 4 mm² including L2',stage:sCore,init:initCore,
   tiers:{
    intro:`<p>A core is one complete processor. It repeats four steps: <strong>fetch</strong> the next instruction, <strong>decode</strong> what it means, <strong>execute</strong> it, and <strong>write back</strong> the answer.</p><p>Like an assembly line, each stage works on a different instruction at the same time, so one instruction can finish every cycle. Modern cores go further: they decode several instructions per cycle and run them <strong>out of order</strong>, as soon as their inputs are ready. The reorder buffer then retires them in the original order, so the program still behaves exactly as written.</p><p>Press <strong>Next</strong> under the diagram to follow one instruction through the core. Click an ALU to see where the arithmetic happens.</p>`,
    eng:`<p>The branch predictor steers fetch many instructions ahead of execution. Rename maps the 32 architectural registers onto a physical register file of 200+ entries, removing false WAR and WAW dependences. µops wait in the scheduler until the tags of their sources are broadcast as ready, then issue to a port.</p><p>Results bypass directly to dependent µops in the next cycle. The ROB (hundreds of entries) enforces precise exceptions: on a mispredicted branch everything younger is flushed and fetch restarts from the correct path.</p>`},
   specs:[['Decode width','4–8 / cycle'],['Integer ALUs','4'],['ROB','≈ 300–500 entries'],['L1 I / L1 D','32 KiB / 32 KiB'],['L2','1 MiB private']],
-  inside:[{go:'alu',t:'ALU'},{go:'regfile',t:'Register file'},{go:'cache',t:'L1 data cache'},{go:'hierarchy',t:'L2 and beyond'},{s:'FP / vector, mul/div',p:'later'}]},
+  inside:[{go:'alu',t:'ALU'},{go:'regfile',t:'Register file'},{go:'cache',t:'L1 data cache'},{go:'vmem',t:'Load/store and virtual memory'},{go:'hierarchy',t:'L2 and beyond'},{s:'FP / vector, mul/div',p:'later'}]},
 
  regfile:{name:'Register file',parent:'core',scale:'32 registers × 32 bits = 128 bytes',stage:sRegfile,
   tiers:{
@@ -1158,22 +2186,104 @@ const LEVELS={
    intro:`<p>Everything in the ALU is built from <strong>logic gates</strong>, tiny circuits that output 0 or 1 depending on their inputs, joined by <strong>wires</strong>.</p><p>A <strong>full adder</strong> adds three bits (A, B and a carry in) and produces a sum and a carry out: <code>S = A ⊕ B ⊕ Cin</code> and <code>Cout = A·B + Cin·(A ⊕ B)</code>. <code>g = A·B</code> is <strong>generate</strong>: this bit makes a carry on its own. <code>p = A ⊕ B</code> is <strong>propagate</strong>: it passes an incoming carry along.</p><p>In a ripple-carry adder each stage waits for the carry before it, so a 32-bit add takes about 64 gate delays. Try 15 + 1 to watch a carry travel the whole chain.</p><p>One wire carries one bit. A <strong>bus</strong> is a group of wires that moves a whole number at once: the ALU's 32-bit result travels on 32 parallel wires. Buses connect the register file to the ALU, the ALU back to the registers, the core to its caches, and so on outward to the ring and the memory channels. Scroll down to see one.</p>`,
    eng:`<p>In CMOS, a 2-input NAND is 4 transistors and the classic mirror full adder is 28. Fast adders compute group generate and propagate with a prefix operator: <code>(G,P)ᵢ ∘ (G,P)ⱼ = (Gᵢ + Pᵢ·Gⱼ, Pᵢ·Pⱼ)</code>.</p><p>Kogge-Stone finds all 32 carries in log₂32 = 5 levels with fan-out 2, at the cost of heavy wiring. Brent-Kung uses far fewer cells but needs 2·log₂N − 1 levels. Han-Carlson sits between them. At this level designers also size each gate's transistors to trade speed on the critical path against power everywhere else.</p><p>The "9 + ~3 + 1" preset shows subtraction: B = 1100 is ~0011, and Cin = 1 adds the final one.</p><p><strong>Wires.</strong> Gates are joined by copper wires in a stack of 15 or more metal layers above the transistors. The lowest layers are thin and tightly packed for connections inside and between neighbouring cells. Upper layers are wider and thicker for long routes, the clock network and power.</p><p>A wire's delay is set by its resistance times its capacitance, and both grow with length, so an unbuffered wire's delay grows with the <em>square</em> of its length. Long wires get repeaters (buffers) inserted along them to make delay roughly linear. At current process nodes, crossing a millimetre of thin wire can take longer than several gates, which is why floorplanning matters and why the bypass and result buses are often on the critical path.</p><p><strong>Buses.</strong> Inside a modern chip, buses are point-to-point bundles driven through multiplexers. Shared tri-state buses, common in older textbooks, are avoided because they are slow and hard to verify. Off-chip buses behave differently: DDR is a wide parallel bus with matched traces and termination, while PCIe uses serial differential lanes with the clock embedded in the data.</p>`},
   specs:[['Gates per full adder','5'],['Metal layers','≈ 15+'],['Result bus','32 wires'],['Transistors (mirror FA)','28'],['Ripple delay, 32-bit','≈ 64 gate delays'],['Kogge-Stone, 32-bit','5 prefix levels']],
-  inside:[{s:'Transistor-level CMOS',p:'later'},{s:'Off-chip buses: DDR, PCIe',p:'Phases 2–3'}]},
+  inside:[{s:'Transistor-level CMOS',p:'later'},{go:'pcie',t:'Off-chip bus: PCIe'},{go:'dimm',t:'Off-chip bus: DDR5'}]},
 
  hierarchy:{name:'Memory hierarchy',parent:'die',scale:'registers to DRAM · 128 B to 32 GiB',stage:sHier,
   tiers:{
-   intro:`<p>A CPU is far faster than main memory. To avoid waiting, it keeps copies of recently used data in small, fast on-chip memories called <strong>caches</strong>. The closer to the core, the smaller and faster: registers and L1 are inside the core, L2 belongs to one core, L3 is shared by all cores, and DRAM is on the separate memory sticks.</p><p>Caches work because programs have <strong>locality</strong>. They reuse data they used recently (temporal locality) and use data next to what they just used (spatial locality).</p><p>Data moves between levels in 64-byte <strong>lines</strong>. A load checks L1 first; on a miss it asks L2, then L3, then the memory controller fetches the line from DRAM. Because L1 hit rates are often 95% or more, the average stays close to L1's speed: <code>AMAT = hit time + miss rate × miss penalty</code>.</p><p>Click L1 to see a cache at work.</p>`,
+   intro:`<p>A CPU is far faster than main memory. To avoid waiting, it keeps copies of recently used data in small, fast on-chip memories called <strong>caches</strong>. The closer to the core, the smaller and faster: registers and L1 are inside the core, L2 belongs to one core, L3 is shared by all cores, and DRAM is on the separate memory sticks.</p><p>Caches work because programs have <strong>locality</strong>. They reuse data they used recently (temporal locality) and use data next to what they just used (spatial locality).</p><p>Data moves between levels in 64-byte <strong>lines</strong>. A load checks L1 first; on a miss it asks L2, then L3, then the memory controller fetches the line from DRAM. Because L1 hit rates are often 95% or more, the average stays close to L1's speed: <code>AMAT = hit time + miss rate × miss penalty</code>.</p><p>Press <strong>Next</strong> below the chart to follow one load all the way to DRAM, or click L1 to see a cache at work.</p>`,
    eng:`<p>L1 is tuned for latency. It is virtually indexed and physically tagged, which works when size ÷ ways ≤ page size: 32 KiB ÷ 8 = 4 KiB, so the index bits sit inside the page offset and the TLB lookup runs in parallel.</p><p>L2 and L3 are tuned for hit rate and bandwidth. L3 may be inclusive, exclusive or non-inclusive of L2. Hardware prefetchers detect streams and strides and fetch lines before they are needed. The memory controller reorders DRAM requests to maximise row-buffer hits within timing limits such as tRCD, tCL and tRP.</p>`},
   specs:[['Line size','64 B'],['L1 D','32 KiB · 8-way'],['L2','1 MiB · private'],['L3','32 MiB · shared'],['DRAM','≈ 80 ns']],
-  inside:[{go:'regfile',t:'Registers'},{go:'cache',t:'L1 data cache'},{s:'DRAM and the memory bus',p:'Phase 2'}]},
+  inside:[{go:'regfile',t:'Registers'},{go:'cache',t:'L1 data cache'},{go:'ring',t:'Ring and the shared L3'},{go:'memctrl',t:'Memory controller'},{go:'dimm',t:'DRAM'}]},
 
  cache:{name:'L1 data cache',parent:'core',scale:'32 KiB = 512 lines × 64 B · 262,144 bits of SRAM',stage:sCache,init:initCache,
   tiers:{
    intro:`<p>A cache is a small table that keeps copies of pieces of memory. When the core asks for an address, the cache either has it already (a <strong>hit</strong>, fast) or must fetch it from the next level (a <strong>miss</strong>, slow).</p><p>This cache holds 32 KiB as 64 <strong>sets</strong> × 8 <strong>ways</strong> × 64-byte lines. Each address splits into three fields:</p><ul><li><strong>offset</strong> (6 bits): which byte inside the line.</li><li><strong>index</strong> (6 bits): which set to look in.</li><li><strong>tag</strong> (20 bits): which line of memory this is.</li></ul><p>The cache searches only one set and compares the tag with all 8 ways at once. When a set is full, the <strong>least recently used</strong> line is evicted.</p><p>Press <strong>Walk an array</strong>: the first access to each line misses and the next 15 hit. Then press <strong>4 KiB stride</strong>: every address lands in the same set, 12 lines fight over 8 ways, and every access misses. That is a <strong>conflict miss</strong>.</p>`,
    eng:`<p>Each way stores a tag, a valid bit, a dirty bit (write-back) and a coherence state such as MESI. Tag and data arrays are read in parallel, and the matching way drives the output mux; way prediction can save power by reading one data way.</p><p>Real L1s use pseudo-LRU (tree-PLRU uses 7 bits per 8-way set) rather than true LRU. A miss allocates an MSHR, so the core keeps running other loads while the line is in flight (a non-blocking cache). Load-to-use latency is typically 4–5 cycles, including address generation and the TLB lookup.</p><p>This simulator models true LRU, read-only accesses and physical addresses.</p>`},
   specs:[['Capacity','32 KiB'],['Organisation','64 sets × 8 ways'],['Line','64 B'],['Address split','20 / 6 / 6'],['Replacement','LRU (simulated)']],
-  inside:[{go:'hierarchy',t:'Back to the full hierarchy'}]}
+  inside:[{go:'hierarchy',t:'Back to the full hierarchy'},{go:'ring',t:'Coherence between cores'},{go:'vmem',t:'Virtual memory and the TLB'}]}
 };
+
+/* ---------- Phase 2 and 3 level definitions ---------- */
+Object.assign(LEVELS,{
+ dimm:{name:'Memory (DIMMs)',parent:'motherboard',scale:'DDR5 · 133 × 31 mm sticks · 288 pins',stage:sDimm,init:initDimm,
+  tiers:{
+   intro:`<p>Main memory (DRAM) lives on removable sticks called DIMMs. Each stick holds several DRAM chips. The CPU's memory controller talks to the sticks over <strong>channels</strong>: sets of copper traces on the motherboard. A desktop has two channels, A and B, and each can take one or two sticks.</p><p>A DDR5 channel is 64 bits wide, split into two independent 32-bit <strong>subchannels</strong> so two different requests can be served at once. Each chip supplies 8 of those 32 bits, so 4 chips work together on every access, each sending its share of the same 64-byte line.</p><p>The stick also carries a PMIC, which makes the stick's own supply voltages from 5 V, and an SPD chip that tells the BIOS the stick's size and timings. Change the number of sticks below, then click a chip.</p>`,
+   eng:`<p>DDR moves data on both clock edges: DDR5-6000 runs a 3,000 MHz clock for 6,000 MT/s. A burst is 16 transfers (BL16) × 32 bits = 64 bytes, exactly one cache line per subchannel.</p><p>A <strong>rank</strong> is a set of chips that answer together; a 2-rank stick has a second set on the back, sharing the bus and selected by its own chip-select. Each extra rank or stick on a channel adds electrical load and reflections, so 2 DIMMs per channel (2DPC) runs slower.</p><p>Data lines are point-to-point with on-die termination. Command and address lines are routed fly-by from chip to chip, so the controller trains per-lane delays at boot. DDR5 adds on-die ECC inside each chip to fix single-bit errors from its tiny cells; end-to-end ECC needs ECC DIMMs with 40-bit subchannels.</p>`},
+  specs:[['Standard','DDR5'],['Channel width','64 bits = 2 × 32'],['Burst','16 × 32 bits = 64 B'],['Chips per stick','8 (one rank, x8)'],['Pins','288']],
+  inside:[{go:'dramchip',t:'DRAM chip'},{go:'memctrl',t:'Memory controller'}]},
+
+ dramchip:{name:'DRAM chip',parent:'dimm',scale:'16 Gb (2 GiB) · 32 banks · 65,536 rows per bank',stage:sDramChip,init:initDramChip,
+  tiers:{
+   intro:`<p>Inside each chip, memory is a grid of <strong>rows</strong> and <strong>columns</strong>, divided into 32 <strong>banks</strong> so several accesses can be in progress at once. The banks are arranged in 8 bank groups.</p><p>To read, the chip first opens a whole row: ACT (activate) copies all 8,192 bits of that row into a strip of sense amplifiers called the <strong>row buffer</strong>. Then RD (read) picks a few columns out of the buffer and sends them to the pins. PRE (precharge) closes the row so a different one can be opened.</p><p>Reading from a row that is already open is a <strong>row hit</strong> and is fast. Needing a different row in the same bank is a <strong>row conflict</strong>, which costs a PRE and an ACT first. Try the commands below, then click a bank to go down to one bit.</p>`,
+   eng:`<p>A 16 Gb x8 DDR5 die has 8 bank groups × 4 banks, each 65,536 rows × 1 KiB. The array is far slower than the pins, so each column access fetches 16 bits per data pin at once (16n prefetch) and sends them over 16 beats.</p><p>Column commands to different bank groups can issue every tCCD_S; within one group they wait the longer tCCD_L, so controllers spread consecutive lines across groups. Activations draw large current, so tRRD (ACT to ACT) and tFAW (at most 4 ACTs in a window) limit how fast rows can open. Each bank is split into subarrays with local sense amplifiers to keep bitlines short.</p><p>Opening one row over and over can disturb its neighbours' charge (Rowhammer). DDR5 adds refresh management (RFM) and activation counters to defend against it.</p>`},
+  specs:[['Capacity','16 Gb = 2 GiB'],['Banks','8 groups × 4'],['Rows per bank','65,536'],['Row size','1 KiB'],['Data width','8 bits (x8)']],
+  inside:[{go:'dramcell',t:'One memory cell'},{go:'memctrl',t:'Memory controller'}]},
+
+ dramcell:{name:'DRAM cell',parent:'dramchip',scale:'one bit · ≈ 10 fF capacitor',stage:sDramCell,init:initDramCell,
+  tiers:{
+   intro:`<p>Each bit of DRAM is stored as electric charge in a tiny capacitor, guarded by one transistor: charged means 1, empty means 0. This one-transistor, one-capacitor cell is so small that billions fit on a chip.</p><p>The transistor's gate is the <strong>wordline</strong>, one per row. Its other side is the <strong>bitline</strong>, one per column. Opening a row switches on every transistor in it, so every cell shares its charge with its bitline. That signal is tiny, so a <strong>sense amplifier</strong> at the end of each bitline boosts it to a full 0 or 1.</p><p>Two consequences follow. Reading drains the cell, so it must be written back straight away. And charge slowly leaks out even when nothing happens, so every row must be read and rewritten (<strong>refreshed</strong>) every 32 ms. That is the "dynamic" in DRAM. SRAM, used for caches, holds its value with 6 transistors and needs no refresh, but takes far more area per bit.</p>`,
+   eng:`<p>The cell is ≈ 10 fF against a bitline of ≈ 100 fF, so the signal is ΔV = (VDD/2) · Cs / (Cs + Cb) ≈ 50 mV. The amplifier compares against a reference bitline from a neighbouring subarray (open bitline) or an adjacent column (folded bitline).</p><p>Capacitors are tall cylinders etched deep into the chip, with aspect ratios above 50:1, to keep capacitance up as cells shrink. The access transistor is a buried-channel device built for very low leakage. Retention varies widely: most cells last seconds, but the weakest set the refresh rate.</p><p>DDR5 issues a REF every tREFI = 3.9 µs. Each takes tRFC ≈ 295 ns on a 16 Gb die, during which the refreshed banks are busy; same-bank refresh lets the others keep working. Above 85 °C the refresh rate doubles.</p>`},
+  specs:[['Cell','1 transistor + 1 capacitor'],['Storage','≈ 10 fF'],['Read signal','≈ 50 mV'],['Refresh window','32 ms'],['REF interval','3.9 µs']],
+  inside:[{s:'Transistor-level CMOS',p:'later'}]},
+
+ memctrl:{name:'Memory controller',parent:'die',scale:'on the die · 2 channels · DDR5 PHY',stage:sMemctrl,init:initMemctrl,
+  tiers:{
+   intro:`<p>The memory controller sits on the CPU die and is the only part that talks to DRAM. It receives requests for 64-byte lines from the ring and turns each into DRAM commands: ACT to open a row, RD or WR to move the data, PRE to close the row, and REF to refresh.</p><p>First it maps the physical address to a place in DRAM: channel, bank group, bank, row and column. Then the <strong>scheduler</strong> picks the order. DRAM has strict timing rules, such as waiting tRCD between ACT and RD, so the order matters: reads to a row that is already open are much faster than reads that need a new one.</p><p>Try the patterns below. "Two rows, alternating" shows why controllers reorder: serving row hits first (FR-FCFS) finishes much sooner than strict arrival order (FCFS).</p>`,
+   eng:`<p>Real address maps XOR several high bits into the bank and channel bits so strided patterns don't pile onto one bank. FR-FCFS prioritises row hits, then age, with limits so old requests aren't starved. Writes are buffered and drained in batches, because every read-to-write turnaround on the bus costs tWTR or tRTW.</p><p>Page policy decides whether a row stays open after an access (good for streams) or closes at once (good for random access); most controllers use adaptive timers. The controller also schedules REF, tracks per-bank, per-group and per-rank timers (tRRD, tFAW, tCCD_S and tCCD_L), and retrains the PHY as temperature drifts.</p><p>The simulator models tRCD, tCL, tRP, tRAS, tRTP and one shared data bus. It ignores command-bus conflicts and bank-group timing.</p>`},
+  specs:[['Channels','2 × DDR5'],['Queue','≈ 64 requests'],['tRCD / tCL / tRP','13 / 10 / 13 ns'],['tRAS','32 ns'],['Scheduling','FR-FCFS']],
+  inside:[{go:'dimm',t:'Memory (DIMMs)'},{go:'dramchip',t:'DRAM chip'},{go:'ring',t:'Ring interconnect'}]},
+
+ vmem:{name:'Virtual memory',parent:'core',scale:'Sv32 · 4 KiB pages · 2-level page table',stage:sVmem,init:initVmem,
+  tiers:{
+   intro:`<p>Programs never see physical addresses. Each program gets its own <strong>virtual address space</strong>, and the hardware translates every address on every load, store and instruction fetch. This stops programs from reading each other's memory, and lets the operating system put any page anywhere in DRAM.</p><p>Memory is managed in 4 KiB <strong>pages</strong>. The OS keeps a <strong>page table</strong> for each program that maps virtual page numbers to physical page numbers and records what is allowed: read, write, execute, user access.</p><p>Walking the table costs extra memory reads, so the core caches recent translations in a TLB. Try the presets: the first access to a page misses the TLB and walks the table; a second access to the same page hits. Some accesses fault, and the OS takes over.</p>`,
+   eng:`<p>Sv32 splits a 32-bit virtual address into VPN[1] (10 bits), VPN[0] (10 bits) and a 12-bit offset. satp holds the root table's PPN plus an ASID, so TLB entries from different processes can coexist. Each 32-bit PTE holds a 22-bit PPN and the flags V R W X U G A D.</p><p>A PTE with R = W = X = 0 points to the next level; any of them set makes it a leaf, so a level-1 leaf maps a 4 MiB megapage. Physical addresses are 34 bits.</p><p>Desktops use 3–5 levels (Sv39 and Sv48 on RISC-V, 4- or 5-level tables on x86-64), so a full walk can need 4–5 reads; page-walk caches hold the upper levels. L1 TLBs have about 64 entries, backed by a 1,000–3,000-entry L2 TLB. When the OS changes a mapping, every core that may hold it must flush it (sfence.vma on RISC-V).</p>`},
+  specs:[['Page size','4 KiB (4 MiB megapage)'],['Levels','2'],['PTE size','4 bytes'],['VA / PA','32 / 34 bits'],['TLB here','4 entries, LRU']],
+  inside:[{go:'cache',t:'L1 data cache'},{go:'hierarchy',t:'Memory hierarchy'}]},
+
+ ring:{name:'Ring interconnect',parent:'die',scale:'10 stops · 32 B per cycle each way',stage:sRing,init:initRing,
+  tiers:{
+   intro:`<p>The ring is the on-chip road network linking the cores, the L3 cache slices, the memory controller and the I/O block. Each has a <strong>stop</strong> on the ring. A request becomes a small packet that hops from stop to stop, one stop per clock cycle, in whichever direction is shorter.</p><p>The L3 is split into 8 <strong>slices</strong>, one beside each core. A line's address decides which slice holds it, so every core knows where to look and the traffic spreads evenly.</p><p>Each core has private L1 and L2 caches, so two cores could hold different versions of the same line. <strong>Cache coherence</strong> prevents that: before a core writes, every other copy is invalidated. The demo below uses the MESI protocol to show the messages involved.</p>`,
+   eng:`<p>Client ring designs carry separate request, snoop, acknowledge and 32-byte data rings in both directions. A stop injects a packet when the passing slot is empty, and the destination removes it. Latency grows with the number of stops, which is why server parts use a 2D mesh.</p><p>The slice is chosen by an undocumented hash of many address bits. A snoop filter beside each slice records which cores may hold each line, so a miss snoops only those cores instead of broadcasting. Intel uses MESIF (F: the one sharer that forwards data), AMD uses MOESI (O: a dirty line shared without writing back).</p><p>When cores keep writing one line, it ping-pongs between them. When unrelated variables happen to share a 64-byte line, that is <strong>false sharing</strong>, a classic performance bug.</p>`},
+  specs:[['Stops','10'],['Hop latency','1 cycle'],['Width','32 B per direction'],['L3 slices','8'],['Protocol shown','MESI']],
+  inside:[{go:'hierarchy',t:'Memory hierarchy'},{go:'memctrl',t:'Memory controller'},{go:'io',t:'I/O and PCIe'}]},
+
+ io:{name:'I/O and PCIe',parent:'die',scale:'system agent · ≈ 24 PCIe lanes',stage:sIo,init:initIo,
+  tiers:{
+   intro:`<p>The I/O block, also called the <strong>system agent</strong>, is where the CPU meets the rest of the computer. It holds the PCIe <strong>root complex</strong>, which connects the graphics card, the first SSD and the chipset; the IOMMU, which checks what devices may touch; and the interrupt controller.</p><p>The CPU talks to devices with <strong>memory-mapped I/O</strong> (MMIO): each device's registers appear at physical addresses, like memory. When the core stores to one of those addresses, the address decoder sends the store to the device instead of DRAM. Route a few addresses below.</p><p>Devices talk back by reading and writing DRAM themselves, which is DMA. Even an interrupt is just a small write to a special address.</p>`,
+   eng:`<p>At boot, firmware enumerates PCIe: it reads each function's configuration space through the ECAM window, sizes each BAR by writing all ones and reading back, then assigns address windows. MMIO is marked uncacheable (or write-combining for graphics) so stores reach the device, in order.</p><p>The root complex enforces PCIe ordering: posted writes cannot pass each other, so a device's data writes reach memory before its completion write. The IOMMU uses per-device page tables keyed by the requester ID, with its own IOTLB, and remaps interrupts so a device cannot forge one.</p>`},
+  specs:[['CPU PCIe lanes','≈ 24'],['Ports here','x16 · x4 · chipset x8'],['MMIO hole','2–4 GiB'],['Interrupts','MSI / MSI-X'],['IOMMU','per device']],
+  inside:[{go:'pcie',t:'PCIe link'},{go:'dma',t:'DMA and the IOMMU'},{go:'chipset',t:'Chipset'},{go:'storage',t:'Storage interfaces'},{s:'Graphics card',p:'later'}]},
+
+ pcie:{name:'PCIe link',parent:'io',scale:'x4 link · 4 lanes × 2 differential pairs',stage:sPcie,init:initPcie,
+  tiers:{
+   intro:`<p>PCIe is how the CPU connects to fast devices. A link is made of <strong>lanes</strong>. Each lane is two pairs of wires, one pair per direction, so data flows both ways at once. Each pair is <strong>differential</strong>: the signal is the difference between the two wires, which cancels noise picked up along the way.</p><p>Bits are sent one after another at very high speed, 16 billion transfers per second per lane for PCIe 4.0. There is no separate clock wire: the receiver recovers the clock from the data. More lanes give more bandwidth: x4 has 4 lanes, x16 has 16.</p><p>Data travels in <strong>packets</strong>. A DMA write becomes Memory Write packets (TLPs), each with a header saying where the data goes. Use the tools below to work out link bandwidth and to build the packets for one write.</p>`,
+   eng:`<p>The transaction layer builds TLPs (memory, configuration, completions, messages) with credit-based flow control, so a sender never overruns the receiver. The data link layer adds a 12-bit sequence number and a 32-bit LCRC; the receiver ACKs good packets or NAKs bad ones, and the sender replays from its buffer, making the link reliable.</p><p>The physical layer scrambles the data to avoid long runs, encodes it (8b/10b, then 128b/130b from 3.0, then PAM4 with fixed-size FLITs and FEC in 6.0), and serialises it. At power-up, link training (LTSSM) agrees width and speed and tunes each receiver's equaliser.</p><p>Max payload size is agreed per link, commonly 256 B. Reads are split by the max read request size and answered by one or more completions.</p>`},
+  specs:[['PCIe 4.0 lane','16 GT/s · ≈ 1.97 GB/s'],['PCIe 5.0 lane','32 GT/s · ≈ 3.94 GB/s'],['Wires per lane','4 (2 pairs)'],['Header','12 or 16 bytes'],['Typical max payload','256 B']],
+  inside:[{go:'dma',t:'DMA'},{go:'storage',t:'Storage interfaces'}]},
+
+ dma:{name:'DMA',parent:'io',scale:'one 4 KiB read · ≈ 100 µs',stage:sDma,init:initDma,
+  tiers:{
+   intro:`<p>DMA lets a device move data to or from DRAM by itself, so the CPU doesn't copy every byte. The CPU only describes the job, what to move and where, and the device's <strong>DMA engine</strong> does the transfer, then reports that it has finished.</p><p>The description goes into shared <strong>queues</strong> in DRAM. The CPU writes a command into a queue, then rings a <strong>doorbell</strong>: a single store to one of the device's registers meaning "new work". The device fetches the command, does the work, writes the data, writes a completion entry and raises an interrupt.</p><p>Press <strong>Next</strong> to follow a 4 KiB read from an NVMe SSD and watch the counters: the CPU moves under 100 bytes, the SSD moves over 4,000.</p>`,
+   eng:`<p>A device that issues its own memory requests is a bus master. NVMe uses paired submission and completion queues, often one pair per core to avoid locks, a phase bit in each completion so the driver can tell new entries from old, and PRP lists or SGLs to describe scattered buffers. Interrupt coalescing and polling trade latency against CPU time.</p><p>On desktops DMA is cache-coherent: the root complex snoops or invalidates cached lines, and Intel's DDIO puts inbound writes straight into part of the L3. The IOMMU confines each device to the pages its driver mapped, blocks stray or malicious DMA (for example from plug-in Thunderbolt devices) and lets virtual machines own real devices.</p><p>General-purpose copy engines exist too: early PCs had an 8237 DMA controller on the southbridge, and servers add engines such as Intel's Data Streaming Accelerator.</p>`},
+  specs:[['CPU bytes moved','≈ 90'],['DMA bytes moved','≈ 4,180'],['Write packets','16 × 256 B'],['Doorbells','2 MMIO writes'],['Interrupt','MSI-X']],
+  inside:[{go:'pcie',t:'PCIe link'},{go:'storage',t:'Storage interfaces'},{go:'memctrl',t:'Memory controller'}]},
+
+ chipset:{name:'Chipset',parent:'motherboard',scale:'one chip · ≈ 6 W · linked to the CPU by DMI',stage:sChipset,init:initChipset,
+  tiers:{
+   intro:`<p>The chipset is the second-biggest chip on the board. It adds the many slower connections the CPU has no room for: extra USB and SATA ports, more PCIe slots, networking, audio, and the flash chip that holds the BIOS/UEFI firmware. It reaches the CPU over one fast link, so all of those devices share it.</p><p>It used to be two chips. The <strong>northbridge</strong> sat between the CPU and everything fast: it held the memory controller and the graphics slot, and the CPU reached it over the front-side bus (FSB). The <strong>southbridge</strong> handled the slow I/O. Every memory access had to leave the CPU, cross the FSB and pass through the northbridge.</p><p>Between 2003 and 2011 the northbridge's jobs moved into the CPU, which cut memory latency and freed bandwidth. Switch between the two pictures to compare.</p>`,
+   eng:`<p>The FSB was a shared, parallel, multi-drop bus with snooping, which capped how many cores could share memory bandwidth and added a chip crossing to every DRAM access. Moving the memory controller on-die cut load latency by roughly 30–40% and let bandwidth grow with channels.</p><p>The northbridge's remaining roles (PCIe root ports, graphics, display, IOMMU) became Intel's system agent and AMD's I/O die. Today's chipset is essentially a PCIe switch plus built-in controllers (xHCI USB, AHCI SATA, Ethernet MAC, HD audio) behind one uplink: DMI 4.0 x8 on recent Intel boards, PCIe 4.0 x4 on AMD AM5, where some boards chain two chipset dies.</p><p>Everything behind the chipset shares that uplink, so a second NVMe drive on chipset lanes competes with USB and network traffic.</p>`},
+  specs:[['Uplink (Intel)','DMI 4.0 x8 ≈ 16 GB/s'],['Uplink (AMD)','PCIe 4.0 x4 ≈ 8 GB/s'],['SATA ports','4–8'],['2005 FSB','6.4 GB/s']],
+  inside:[{go:'storage',t:'Storage interfaces'},{go:'pcie',t:'PCIe link'},{go:'io',t:'CPU system agent'}]},
+
+ storage:{name:'Storage interfaces',parent:'motherboard',scale:'SATA · NVMe over PCIe · M.2',stage:sStorage,init:initStorage,
+  tiers:{
+   intro:`<p>Storage keeps data when the power is off. A drive connects in one of two ways.</p><p><strong>SATA</strong> is the older interface, designed for spinning hard disks. A SATA drive plugs into a port on the chipset, which contains an AHCI controller, and its data then crosses the chipset's link to the CPU. SATA tops out around 600 MB/s, slow for a flash SSD.</p><p><strong>NVMe</strong> SSDs speak PCIe directly. The first M.2 slot is usually wired to the CPU's own PCIe lanes, so the drive's DMA engine writes straight into DRAM with nothing in between. NVMe was designed for flash and many cores, with thousands of command queues instead of one.</p><p>Both use DMA; the difference is the path and the protocol. Compare the copy times below.</p>`,
+   eng:`<p>AHCI exposes one command list of 32 slots per port (NCQ) and needs several uncached register reads per command, each costing around a microsecond across the chipset. NVMe has no register reads on the I/O path: a submission is a memory write plus a doorbell, and completions arrive by DMA.</p><p>SATA III runs at 6 Gb/s with 8b/10b encoding, so 600 MB/s. NVMe over PCIe 4.0 x4 is full duplex at ≈ 7.9 GB/s, and per-command software overhead falls to a few microseconds, which matters when flash answers in 50–80 µs.</p><p>M.2 keys: B key (SATA or PCIe x2), M key (PCIe x4, or SATA on some drives). Flash internals (pages, blocks, the flash translation layer, wear levelling) come in the storage phase.</p>`},
+  specs:[['SATA III','6 Gb/s ≈ 0.6 GB/s'],['NVMe, PCIe 4.0 x4','≈ 7.9 GB/s'],['AHCI queues','1 × 32'],['NVMe queues','65,535 × 65,536']],
+  inside:[{go:'chipset',t:'Chipset'},{go:'dma',t:'DMA'},{go:'pcie',t:'PCIe link'},{s:'Flash and the SSD controller',p:'later'}]}
+});
+LEVELS.hierarchy.init=()=>traceInit('ld',LOAD_TRACE,'hierarchy');
+
 const TIERS=[['intro','Intro'],['eng','Advanced']];
 const TIER_HINT={intro:'For students new to the subject: what each part does and how it works.',eng:'Design-level detail and trade-offs for engineers.'};
 let tier=store.get('atlas-tier');if(!TIERS.some(t=>t[0]===tier))tier='intro';
